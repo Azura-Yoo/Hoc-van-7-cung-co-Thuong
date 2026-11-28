@@ -545,8 +545,12 @@ p,li,label,summary,a,small,strong,em,span,div{
 
   <h3>Cấp tài khoản hàng loạt</h3>
   <p>Chọn lớp trước, sau đó tải danh sách hoặc dán họ tên học sinh, mỗi em một dòng. Không cần nhập lớp ở từng dòng.</p>
-  <label for="bulkStudentClass">Lớp cần cấp tài khoản</label>
-  <select id="bulkStudentClass" required><option value="">Đang tải lớp được phân quyền...</option></select>
+  <label>Chọn một lớp cần cấp tài khoản</label>
+  <div id="bulkStudentClassChoices" role="radiogroup" aria-label="Chọn một lớp để cấp tài khoản" style="display:flex;flex-wrap:wrap;gap:10px;margin:8px 0 16px;">
+    <span class="sub">Đang tải danh sách lớp được phân quyền...</span>
+  </div>
+  <select id="bulkStudentClass" required hidden><option value="">Chọn lớp</option></select>
+  <p class="sub">Mỗi lần chỉ chọn được một lớp. Danh sách tải lên hoặc dán bên dưới chỉ được dùng để tạo tài khoản cho lớp đang chọn.</p>
   <label for="bulkStudentFile">Tải danh sách học sinh (.xlsx, .csv hoặc .txt)</label>
   <input id="bulkStudentFile" type="file" accept=".xlsx,.xls,.csv,.txt">
   <textarea id="bulkStudentList" rows="8" placeholder="Nguyễn Văn An&#10;Trần Thị Bích&#10;Lê Minh Châu"></textarea>
@@ -2853,10 +2857,45 @@ async function loadTeacherClasses(teacherId){
     studentSelect.appendChild(option);
   });
   const bulkClassSelect=document.getElementById("bulkStudentClass");
-  if(bulkClassSelect){
+  const bulkClassChoices=document.getElementById("bulkStudentClassChoices");
+  if(bulkClassSelect&&bulkClassChoices){
     bulkClassSelect.replaceChildren();
-    const placeholder=document.createElement("option");placeholder.value="";placeholder.textContent="Chọn lớp";bulkClassSelect.appendChild(placeholder);
-    availableTeacherClasses.forEach(className=>{const option=document.createElement("option");option.value=className;option.textContent="Lớp "+className;bulkClassSelect.appendChild(option);});
+    bulkClassChoices.replaceChildren();
+    const placeholder=document.createElement("option");
+    placeholder.value="";
+    placeholder.textContent="Chọn lớp";
+    bulkClassSelect.appendChild(placeholder);
+    if(!availableTeacherClasses.length){
+      const empty=document.createElement("span");
+      empty.className="sub";
+      empty.textContent="Chưa có lớp nào được phân quyền.";
+      bulkClassChoices.appendChild(empty);
+    }else{
+      availableTeacherClasses.forEach((className,index)=>{
+        const option=document.createElement("option");
+        option.value=className;
+        option.textContent="Lớp "+className;
+        bulkClassSelect.appendChild(option);
+        const label=document.createElement("label");
+        label.style.cssText="display:inline-flex;align-items:center;gap:9px;margin:0;padding:10px 15px;border:1px solid #dfd2c1;border-radius:12px;background:#fffefa;color:#68452f;cursor:pointer;font-weight:600;";
+        const radio=document.createElement("input");
+        radio.type="radio";
+        radio.name="bulkStudentClassChoice";
+        radio.value=className;
+        radio.required=true;
+        radio.style.cssText="width:17px;height:17px;margin:0;accent-color:#68452f;";
+        radio.addEventListener("change",()=>{
+          bulkClassSelect.value=className;
+          bulkPreview.textContent=parseStudentNames(bulkTextArea.value).length
+            ?("Đã nhận "+parseStudentNames(bulkTextArea.value).length+" học sinh cho lớp "+className+".")
+            :"Đã chọn lớp "+className+". Hãy tải lên hoặc dán danh sách học sinh của riêng lớp này.";
+        });
+        const caption=document.createElement("span");
+        caption.textContent="Lớp "+className;
+        label.append(radio,caption);
+        bulkClassChoices.appendChild(label);
+      });
+    }
   }
 
   const assignmentChoices=document.getElementById("assignmentClassChoices");
@@ -3270,7 +3309,10 @@ const parseStudentNames=text=>{
 };
 const updateBulkPreview=()=>{
   const names=parseStudentNames(bulkTextArea.value);
-  bulkPreview.textContent=names.length?("Đã nhận "+names.length+" học sinh. Lớp sẽ được gắn tự động theo lựa chọn phía trên."):"Chưa có danh sách học sinh.";
+  const selectedClass=document.getElementById("bulkStudentClass")?.value||"";
+  bulkPreview.textContent=names.length
+    ?("Đã nhận "+names.length+" học sinh"+(selectedClass?" cho lớp "+selectedClass:"")+"."+(selectedClass?" Danh sách này chỉ được dùng cho lớp đang chọn.":" Hãy chọn một lớp trước khi tạo tài khoản."))
+    :"Chưa có danh sách học sinh.";
 };
 bulkTextArea.addEventListener("input",updateBulkPreview);
 bulkFileInput.addEventListener("change",async()=>{
