@@ -4682,14 +4682,14 @@ function renderStudentDeadlineBell(assignments,submissions){
       "#studentDeadlineBell .bell-item small{display:block;margin-top:4px;color:#9b4a35}",
       "@media(max-width:650px){#studentDeadlineBell{right:12px;top:12px}}"
     ].join("");document.head.appendChild(style);
-    root.innerHTML='<button type="button" class="bell-trigger" aria-label="Thông báo bài tập">🔔<span class="bell-count" hidden></span></button><div class="bell-pop"><p class="bell-title">Thông báo bài tập</p><div class="bell-list"></div></div>';
+    root.innerHTML='<button type="button" class="bell-trigger" aria-label="Thông báo">🔔<span class="bell-count" hidden></span></button><div class="bell-pop"><p class="bell-title">Thông báo</p><div class="bell-list"></div></div>';
     root.querySelector(".bell-trigger").addEventListener("click",()=>root.classList.toggle("open"));
     document.addEventListener("click",ev=>{if(!root.contains(ev.target))root.classList.remove("open");});
   }
   const now=Date.now(),windowEnd=now+24*60*60*1000,submitted=new Set((submissions||[]).map(x=>x.assignment_id));
   const due=(assignments||[]).filter(a=>{if(!a.due_at||submitted.has(a.id))return false;const t=new Date(a.due_at).getTime();return t>now&&t<=windowEnd;}).sort((a,b)=>new Date(a.due_at)-new Date(b.due_at));
   const count=root.querySelector(".bell-count"),list=root.querySelector(".bell-list");count.hidden=!due.length;count.textContent=due.length>9?"9+":String(due.length);list.replaceChildren();
-  if(!due.length){const empty=document.createElement("p");empty.textContent="Hiện em không có bài tập nào sắp đến hạn trong 24 giờ tới.";empty.style.cssText="font-size:13px;color:#806c59";list.appendChild(empty);}
+  if(!due.length){const empty=document.createElement("p");empty.textContent="Chưa có thông báo mới.";empty.style.cssText="font-size:13px;color:#806c59";list.appendChild(empty);}
   due.forEach(a=>{const item=document.createElement("button");item.type="button";item.className="bell-item";const title=document.createElement("strong");title.textContent="Bạn có bài tập cần hoàn thành: "+(a.title||"Bài tập");const time=document.createElement("small");time.textContent="Hạn nộp: "+new Date(a.due_at).toLocaleString("vi-VN")+". Vui lòng nộp đúng thời gian quy định.";item.append(title,time);item.addEventListener("click",()=>{root.classList.remove("open");document.getElementById("student-assignment-"+a.id)?.scrollIntoView({behavior:"smooth",block:"center"});});list.appendChild(item);});
 }
 async function loadAssignments(className){
