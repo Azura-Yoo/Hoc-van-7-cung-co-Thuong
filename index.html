@@ -544,6 +544,23 @@ p,li,label,summary,a,small,strong,em,span,div{
 </style>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet"><style id="vanhocso-unified-font">:root{--vh-font-family:"Quicksand",Arial,sans-serif}html,body,body *{font-family:var(--vh-font-family)!important;font-synthesis:none}html{-webkit-text-size-adjust:100%;text-size-adjust:100%}body{line-height:1.6;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}h1,h2,h3,h4,h5,h6{font-family:var(--vh-font-family)!important;line-height:1.35}button,input,select,textarea{font-family:var(--vh-font-family)!important}</style>
+
+<style id="sticky-account-bar">
+.home-topbar{
+  position:sticky!important;
+  top:8px!important;
+  z-index:10050!important;
+  isolation:isolate;
+  background:rgba(255,250,243,.98)!important;
+  box-shadow:0 8px 24px rgba(56,39,31,.14)!important;
+  backdrop-filter:blur(12px);
+  -webkit-backdrop-filter:blur(12px);
+}
+@media(max-width:650px){
+  .home-topbar{top:4px!important;gap:8px!important;padding:10px 11px!important}
+  .home-topbar #logoutButton{min-width:104px!important;padding:9px 12px!important}
+}
+</style>
 </head>
 
 <body>
