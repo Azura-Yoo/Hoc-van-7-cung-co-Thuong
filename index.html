@@ -507,16 +507,16 @@ p,li,label,summary,a,small,strong,em,span,div{
 .lumi-brand{display:flex;align-items:center;gap:12px;min-width:0}
 .lumi-avatar{width:58px;height:58px;flex:none;display:grid;place-items:center;border-radius:20px;background:linear-gradient(145deg,#fffdf7,#e9f0f3);border:2px solid rgba(255,255,255,.78);box-shadow:0 5px 16px rgba(35,22,12,.2);position:relative;overflow:visible}
 .lumi-avatar:after{content:"";position:absolute;width:10px;height:10px;right:0;bottom:1px;border:2px solid #68452f;border-radius:50%;background:#bce3ae;z-index:2}
-.lumi-avatar{font-size:28px;line-height:1}
+.lumi-avatar .lumi-bot-mark{width:49px;height:49px;display:block}
 .lumi-intro{display:flex;align-items:center;gap:12px}
 .lumi-intro-mascot{width:68px;height:68px;flex:none;display:grid;place-items:center;border-radius:20px;background:linear-gradient(145deg,#f4f8f8,#fff);border:1px solid #e4e8e4}
-.lumi-intro-mascot{font-size:38px;line-height:1}
+.lumi-intro-mascot .lumi-bot-mark{width:58px;height:58px;display:block}
 .lumi-intro-copy{min-width:0}
 .lumi-intro-copy .lumi-welcome{display:block;margin-bottom:3px}
 .lumi-tagline{font-size:11px;color:#9a8068;margin-top:4px}
 #chatHubAi>span:first-child{background:#eef3f4;color:#8a6544}
 #chatHubAi .lumi-mini{width:38px;height:38px;display:grid;place-items:center;flex:none}
-#chatHubAi .lumi-mini{font-size:26px;line-height:1}
+#chatHubAi .lumi-mini .lumi-bot-mark{width:34px;height:34px;display:block}
 .lumi-title strong{display:block;font-size:19px;letter-spacing:.3px}
 .lumi-title small{display:flex;align-items:center;gap:6px;color:#f4e8d8;font-size:11px;margin-top:4px}
 .lumi-title small i{width:6px;height:6px;border-radius:50%;background:#bce3ae;display:inline-block}
@@ -2854,7 +2854,15 @@ p,li,label,summary,a,small,strong,em,span,div{
 <button id="messengerLauncher" type="button" aria-label="Mở trò chuyện">💬 <span id="messengerLauncherText">Nhắn cô</span></button>
 <div id="chatHub" aria-label="Chọn cách trò chuyện">
   <button type="button" id="chatHubTeacher" class="chat-hub-option"><span>💬</span><span><strong>Trò chuyện với cô</strong><small>Nhắn tin riêng với giáo viên</small></span></button>
-  <button type="button" id="chatHubAi" class="chat-hub-option"><span class="lumi-mini">🌿</span><span><strong>Lumi</strong><small>Người bạn đồng hành học Ngữ văn</small></span></button>
+  <button type="button" id="chatHubAi" class="chat-hub-option"><span class="lumi-mini"><svg class="lumi-bot-mark" viewBox="0 0 64 64" role="img" aria-label="Lumi, robot bạn đồng hành của Văn học số" xmlns="http://www.w3.org/2000/svg">
+<path d="M32 10V6" stroke="#68452F" stroke-width="3" stroke-linecap="round"/><circle cx="32" cy="5" r="3" fill="#9BC7D9"/>
+<path d="M12 25C12 17.8 17.8 12 25 12H39C46.2 12 52 17.8 52 25V39C52 46.2 46.2 52 39 52H25C17.8 52 12 46.2 12 39V25Z" fill="#FFF9EF" stroke="#68452F" stroke-width="2.8"/>
+<path d="M8 29H12M52 29H56" stroke="#68452F" stroke-width="3" stroke-linecap="round"/><circle cx="7" cy="29" r="3" fill="#B69A76"/><circle cx="57" cy="29" r="3" fill="#B69A76"/>
+<rect x="17" y="22" width="30" height="22" rx="9" fill="#DCECF1" stroke="#8DAFBA" stroke-width="1.5"/>
+<ellipse cx="25" cy="32" rx="2.6" ry="3.5" fill="#68452F"/><ellipse cx="39" cy="32" rx="2.6" ry="3.5" fill="#68452F"/><path d="M27 38Q32 42 37 38" fill="none" stroke="#A8795D" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M22 52V55Q22 58 25 58H39Q42 58 42 55V52" fill="#E9DDCA" stroke="#68452F" stroke-width="2"/><path d="M20 58H44" stroke="#68452F" stroke-width="2.5" stroke-linecap="round"/>
+<g transform="translate(47 13)"><circle cx="0" cy="-4" r="4.1" fill="#AFCFE0"/><circle cx="4" cy="-1" r="4.1" fill="#C3D9E8"/><circle cx="2.5" cy="4" r="4.1" fill="#AFCFE0"/><circle cx="-3" cy="4" r="4.1" fill="#D4E3EC"/><circle cx="-4" cy="-1" r="4.1" fill="#B9D3E3"/><circle cx="0" cy="0" r="2.2" fill="#D8B879"/><path d="M-1 8Q-3 12 -7 12" fill="none" stroke="#829D77" stroke-width="1.6" stroke-linecap="round"/></g>
+</svg></span><span><strong>Lumi</strong><small>Người bạn đồng hành học Ngữ văn</small></span></button>
 </div>
 <button type="button" id="chatHubLauncher" aria-label="Mở các lựa chọn trò chuyện">💬 <span>Trò chuyện</span></button>
 <section id="messengerWindow" aria-label="Trò chuyện">
@@ -2874,12 +2882,28 @@ p,li,label,summary,a,small,strong,em,span,div{
 <div id="aiChat" aria-label="Trợ lí AI Ngữ văn">
   <div class="ai-head lumi-head">
     <div class="lumi-brand">
-      <div class="lumi-avatar" aria-hidden="true">🌿</div>
+      <div class="lumi-avatar" aria-hidden="true"><svg class="lumi-bot-mark" viewBox="0 0 64 64" role="img" aria-label="Lumi, robot bạn đồng hành của Văn học số" xmlns="http://www.w3.org/2000/svg">
+<path d="M32 10V6" stroke="#68452F" stroke-width="3" stroke-linecap="round"/><circle cx="32" cy="5" r="3" fill="#9BC7D9"/>
+<path d="M12 25C12 17.8 17.8 12 25 12H39C46.2 12 52 17.8 52 25V39C52 46.2 46.2 52 39 52H25C17.8 52 12 46.2 12 39V25Z" fill="#FFF9EF" stroke="#68452F" stroke-width="2.8"/>
+<path d="M8 29H12M52 29H56" stroke="#68452F" stroke-width="3" stroke-linecap="round"/><circle cx="7" cy="29" r="3" fill="#B69A76"/><circle cx="57" cy="29" r="3" fill="#B69A76"/>
+<rect x="17" y="22" width="30" height="22" rx="9" fill="#DCECF1" stroke="#8DAFBA" stroke-width="1.5"/>
+<ellipse cx="25" cy="32" rx="2.6" ry="3.5" fill="#68452F"/><ellipse cx="39" cy="32" rx="2.6" ry="3.5" fill="#68452F"/><path d="M27 38Q32 42 37 38" fill="none" stroke="#A8795D" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M22 52V55Q22 58 25 58H39Q42 58 42 55V52" fill="#E9DDCA" stroke="#68452F" stroke-width="2"/><path d="M20 58H44" stroke="#68452F" stroke-width="2.5" stroke-linecap="round"/>
+<g transform="translate(47 13)"><circle cx="0" cy="-4" r="4.1" fill="#AFCFE0"/><circle cx="4" cy="-1" r="4.1" fill="#C3D9E8"/><circle cx="2.5" cy="4" r="4.1" fill="#AFCFE0"/><circle cx="-3" cy="4" r="4.1" fill="#D4E3EC"/><circle cx="-4" cy="-1" r="4.1" fill="#B9D3E3"/><circle cx="0" cy="0" r="2.2" fill="#D8B879"/><path d="M-1 8Q-3 12 -7 12" fill="none" stroke="#829D77" stroke-width="1.6" stroke-linecap="round"/></g>
+</svg></div>
       <div class="lumi-title"><strong>Lumi</strong><small><i></i> Người bạn đồng hành học Ngữ văn</small></div>
     </div>
     <button class="ai-close" id="aiClose" type="button" aria-label="Đóng cuộc trò chuyện" title="Đóng cuộc trò chuyện">×</button>
   </div>
-  <div class="ai-intro lumi-intro"><div class="lumi-intro-mascot" aria-hidden="true">🌿</div><div class="lumi-intro-copy"><span class="lumi-welcome">Xin chào, mình là Lumi! ✨</span><div>Hôm nay em muốn khám phá điều gì trong thế giới Ngữ văn? Mình sẽ cùng em tìm lời giải từng bước.</div><div class="lumi-tagline">Một người bạn nhỏ luôn sẵn sàng lắng nghe em.</div></div></div>
+  <div class="ai-intro lumi-intro"><div class="lumi-intro-mascot" aria-hidden="true"><svg class="lumi-bot-mark" viewBox="0 0 64 64" role="img" aria-label="Lumi, robot bạn đồng hành của Văn học số" xmlns="http://www.w3.org/2000/svg">
+<path d="M32 10V6" stroke="#68452F" stroke-width="3" stroke-linecap="round"/><circle cx="32" cy="5" r="3" fill="#9BC7D9"/>
+<path d="M12 25C12 17.8 17.8 12 25 12H39C46.2 12 52 17.8 52 25V39C52 46.2 46.2 52 39 52H25C17.8 52 12 46.2 12 39V25Z" fill="#FFF9EF" stroke="#68452F" stroke-width="2.8"/>
+<path d="M8 29H12M52 29H56" stroke="#68452F" stroke-width="3" stroke-linecap="round"/><circle cx="7" cy="29" r="3" fill="#B69A76"/><circle cx="57" cy="29" r="3" fill="#B69A76"/>
+<rect x="17" y="22" width="30" height="22" rx="9" fill="#DCECF1" stroke="#8DAFBA" stroke-width="1.5"/>
+<ellipse cx="25" cy="32" rx="2.6" ry="3.5" fill="#68452F"/><ellipse cx="39" cy="32" rx="2.6" ry="3.5" fill="#68452F"/><path d="M27 38Q32 42 37 38" fill="none" stroke="#A8795D" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M22 52V55Q22 58 25 58H39Q42 58 42 55V52" fill="#E9DDCA" stroke="#68452F" stroke-width="2"/><path d="M20 58H44" stroke="#68452F" stroke-width="2.5" stroke-linecap="round"/>
+<g transform="translate(47 13)"><circle cx="0" cy="-4" r="4.1" fill="#AFCFE0"/><circle cx="4" cy="-1" r="4.1" fill="#C3D9E8"/><circle cx="2.5" cy="4" r="4.1" fill="#AFCFE0"/><circle cx="-3" cy="4" r="4.1" fill="#D4E3EC"/><circle cx="-4" cy="-1" r="4.1" fill="#B9D3E3"/><circle cx="0" cy="0" r="2.2" fill="#D8B879"/><path d="M-1 8Q-3 12 -7 12" fill="none" stroke="#829D77" stroke-width="1.6" stroke-linecap="round"/></g>
+</svg></div><div class="lumi-intro-copy"><span class="lumi-welcome">Xin chào, mình là Lumi! ✨</span><div>Hôm nay em muốn khám phá điều gì trong thế giới Ngữ văn? Mình sẽ cùng em tìm lời giải từng bước.</div><div class="lumi-tagline">Một người bạn nhỏ luôn sẵn sàng lắng nghe em.</div></div></div>
   <div class="ai-suggestions">
     <button type="button" data-prompt="Hướng dẫn em cách tìm ý cho một đoạn văn biểu cảm.">Tìm ý viết văn</button>
     <button type="button" data-prompt="Giải thích cho em cách nhận biết và nêu tác dụng của biện pháp tu từ.">Tiếng Việt</button>
