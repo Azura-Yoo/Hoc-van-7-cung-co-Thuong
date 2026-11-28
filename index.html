@@ -4442,7 +4442,7 @@ const refreshAnswerRelease=async()=>{
       .eq("assignment_id",ak).eq("teacher_id",user.id);
     if(error){releaseStatus.textContent="Chưa cập nhật được: "+error.message;releaseButton.disabled=false;return;}
     releaseStatus.textContent=next?"Đã công bố đáp án cho toàn bộ học sinh trong lớp.":"Đã thu hồi quyền xem đáp án.";
-    await refreshAnswerRelease();
+    refreshAnswerRelease();
   };
 };
 await refreshAnswerRelease();
