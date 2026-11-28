@@ -445,6 +445,42 @@ p,li,label,summary,a,small,strong,em,span,div{
 #aiLauncher{left:24px!important;right:auto!important}#aiChat{left:24px!important;right:auto!important}
 @media(max-width:650px){#messengerWidget{right:12px;bottom:14px}#messengerWindow{right:0;bottom:66px;width:calc(100vw - 24px);height:min(570px,calc(100vh - 100px))}#messengerLauncher{padding:12px 16px}#aiLauncher{left:12px!important;right:auto!important}#aiChat{left:10px!important;right:auto!important;width:calc(100vw - 20px);height:min(600px,calc(100vh - 95px))}}
 
+/* MESSENGER-INSPIRED CHAT UI */
+#messengerWidget{right:22px;bottom:22px;font-family:Arial,sans-serif}
+#messengerLauncher{background:#0866ff;border-radius:28px;padding:13px 19px;box-shadow:0 5px 18px rgba(0,0,0,.2);letter-spacing:.1px}
+#messengerLauncher:hover{background:#0757d5}
+#messengerWindow{width:min(390px,calc(100vw - 24px));height:min(600px,calc(100vh - 105px));background:#fff;border:0;border-radius:16px;box-shadow:0 8px 32px rgba(0,0,0,.22);bottom:66px}
+.messenger-head{background:#fff;color:#1c1e21;padding:15px 16px 13px;border-bottom:1px solid #e4e6eb;min-height:62px}
+.messenger-head strong{font-size:16px;font-weight:700;color:#1c1e21}
+.messenger-head small{color:#65676b;font-size:11px}
+#messengerClose{background:#f0f2f5;color:#606770;border-radius:50%;font-size:22px;width:34px;height:34px}
+#messengerClose:hover{background:#e4e6eb;color:#1c1e21}
+.messenger-panel{background:#fff}
+.messenger-toolbar{padding:11px 13px;background:#fff;border-bottom:1px solid #f0f2f5}
+.messenger-toolbar label{color:#65676b;font-size:11px;font-weight:600}
+.messenger-toolbar select{border:0!important;border-radius:10px!important;background:#f0f2f5!important;color:#1c1e21!important;padding:10px 12px!important;font-size:13px!important;outline:none;box-shadow:none!important}
+.messenger-note{padding:5px 14px;background:#fff;color:#8a8d91;font-size:10px;min-height:17px}
+.messenger-messages{background:#fff;padding:14px 12px;gap:9px;scroll-behavior:smooth}
+.messenger-messages:empty:after{content:"Chưa có tin nhắn. Hãy gửi lời chào đầu tiên nhé!";color:#8a8d91}
+.messenger-messages .inbox-message{max-width:82%;padding:9px 13px;border:0;border-radius:19px;background:#f0f2f5;color:#050505;box-shadow:none}
+.messenger-messages .inbox-message.mine{background:#0866ff;color:#fff;border:0;border-radius:19px;border-bottom-right-radius:5px}
+.messenger-messages .inbox-message.theirs{background:#f0f2f5;color:#050505;border-radius:19px;border-bottom-left-radius:5px}
+.messenger-messages .inbox-message .meta{font-size:10px;color:#65676b;margin:0 0 3px}
+.messenger-messages .inbox-message.mine .meta{color:rgba(255,255,255,.8)}
+.messenger-messages .inbox-message strong{font-size:11px;margin-bottom:3px}
+.messenger-messages .inbox-message .body{font-size:13px;line-height:1.45}
+.messenger-compose{padding:11px 12px;background:#fff;border-top:1px solid #f0f2f5;gap:8px;align-items:center}
+.messenger-compose textarea{min-height:40px;max-height:110px;padding:10px 15px;background:#f0f2f5;border:0;border-radius:22px;font-size:13px;resize:none;outline:none;box-shadow:none}
+.messenger-compose textarea:focus{border:0;box-shadow:0 0 0 1px #c5d9ff}
+.messenger-compose button{min-width:42px;width:42px;height:42px;padding:0;border:0;border-radius:50%;background:#0866ff;color:#fff;font-size:0;position:relative}
+.messenger-compose button:after{content:"➤";font-size:19px;line-height:42px}
+.messenger-compose button:hover{background:#0757d5;transform:none}
+.messenger-compose button:disabled{opacity:.55}
+@media(max-width:650px){
+ #messengerWidget{right:10px;bottom:12px}
+ #messengerWindow{position:fixed;right:8px;bottom:72px;width:calc(100vw - 16px);height:min(650px,calc(100dvh - 90px));border-radius:16px}
+}
+
 </style>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet"><style id="vanhocso-unified-font">:root{--vh-font-family:"Quicksand",Arial,sans-serif}html,body,body *{font-family:var(--vh-font-family)!important;font-synthesis:none}html{-webkit-text-size-adjust:100%;text-size-adjust:100%}body{line-height:1.6;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}h1,h2,h3,h4,h5,h6{font-family:var(--vh-font-family)!important;line-height:1.35}button,input,select,textarea{font-family:var(--vh-font-family)!important}</style>
@@ -3000,10 +3036,15 @@ function renderInboxMessage(container,msg,currentUserId,teacherName){
   const meta=document.createElement("div");meta.className="meta";
   const isGrade=msg.message_type==="grade_feedback";
   const isAnswer=msg.message_type==="answer_published";
-  meta.textContent=(isGrade?"📊 Kết quả chấm bài · ":isAnswer?"📘 Đáp án mới · ":msg.sender_id===currentUserId?"Bạn đã gửi · ":"Tin nhắn mới · ")+new Date(msg.created_at).toLocaleString("vi-VN");
-  const subject=document.createElement("strong");subject.textContent=msg.subject|| (isGrade?"Kết quả bài tập":"Trao đổi");
+  const stamp=new Date(msg.created_at);
+  meta.textContent=(isGrade?"📊 Kết quả chấm bài · ":isAnswer?"📘 Đáp án mới · ":"")+stamp.toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"});
   const body=document.createElement("div");body.className="body";body.textContent=msg.body||"";
-  node.append(meta,subject,body);container.appendChild(node);
+  node.append(meta);
+  if(isGrade||isAnswer){
+    const subject=document.createElement("strong");subject.textContent=msg.subject||(isGrade?"Kết quả bài tập":"Đáp án mới");
+    node.appendChild(subject);
+  }
+  node.append(body);container.appendChild(node);
 }
 async function loadTeacherInbox(){
   const list=document.getElementById("teacherInboxThreads"),note=document.getElementById("teacherInboxMessage"),select=document.getElementById("teacherInboxStudent"),composer=document.getElementById("teacherInboxForm");
