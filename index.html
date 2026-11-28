@@ -3774,7 +3774,7 @@ createAssignmentForm.addEventListener("submit", async (event) => {
         }
         const {error:rubricError}=await supabaseClient.from("assignment_rubrics").upsert({
           assignment_id:assignment.id,teacher_id:user.id,answer_text:answerKeyText,
-          file_paths:rubricPaths,file_names:rubricNames,updated_at:new Date().toISOString()
+          file_paths:rubricPaths,file_names:rubricNames,is_published:false,published_at:null,updated_at:new Date().toISOString()
         },{onConflict:"assignment_id"});
         if(rubricError) throw rubricError;
 
