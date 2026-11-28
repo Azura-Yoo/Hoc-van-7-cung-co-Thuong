@@ -621,6 +621,24 @@ p,li,label,summary,a,small,strong,em,span,div{
   #revisionPanel{scroll-margin-top:145px!important}
 }
 </style>
+
+<style id="revision-toc-style">
+#revisionToc{position:sticky;top:166px;z-index:35;margin:14px 0 18px}
+#revisionToc .revision-toc-box{margin:0;padding:0;border:1px solid #e4d4c0;border-radius:14px;background:rgba(255,253,249,.98);box-shadow:0 7px 20px rgba(56,39,31,.10);overflow:hidden}
+#revisionToc summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 15px;cursor:pointer;list-style:none;color:#68452f}
+#revisionToc summary::-webkit-details-marker{display:none}
+#revisionToc summary strong{display:block;font-size:14px}
+#revisionToc summary small{display:block;margin-top:2px;color:#88796d;font-size:12px;font-weight:400}
+#revisionToc .toc-caret{flex:none;font-size:19px;transition:transform .18s ease}
+#revisionToc details[open] .toc-caret{transform:rotate(180deg)}
+#revisionToc .revision-toc-links{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:0 12px 12px}
+#revisionToc .revision-toc-link{display:flex;align-items:center;min-height:40px;padding:8px 10px;border:1px solid #e9ddca;border-radius:10px;background:#fffaf3;color:#68452f;text-decoration:none;font-size:12px;font-weight:650;line-height:1.4;overflow-wrap:anywhere;transition:background .15s ease,border-color .15s ease}
+#revisionToc .revision-toc-link:hover{background:#f2e6d7;border-color:#cbb292}
+#revisionPanel .revision-unit{scroll-margin-top:178px}
+@media(max-width:800px){#revisionToc .revision-toc-links{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:650px){#revisionToc{top:145px}#revisionPanel .revision-unit{scroll-margin-top:158px}#revisionToc summary{padding:10px 12px}}
+@media(max-width:390px){#revisionToc .revision-toc-links{grid-template-columns:1fr}}
+</style>
 </head>
 
 <body>
@@ -877,6 +895,13 @@ p,li,label,summary,a,small,strong,em,span,div{
 <section id="revisionPanel">
 <h2>Ôn tập Ngữ văn 7</h2>
 <p class="sub">Cùng cô Thương hệ thống kiến thức, luyện tập và chuẩn bị tốt cho các bài kiểm tra.</p>
+<nav id="revisionToc" aria-label="Mục lục hệ thống kiến thức">
+  <details class="revision-toc-box">
+    <summary><span><strong>📚 Mục lục nhanh</strong><small>Chọn bài hoặc học kì để chuyển thẳng đến nội dung</small></span><span class="toc-caret" aria-hidden="true">⌄</span></summary>
+    <div class="revision-toc-links" id="revisionTocLinks"></div>
+  </details>
+</nav>
+
 
 <div class="revision-unit">
 <h3>Nguồn SGK chính thức để đối chiếu ngữ liệu</h3>
@@ -5667,6 +5692,44 @@ checkSession();
   }
   window.addEventListener("pageshow",closeRevisionDetails);
   window.addEventListener("load",function(){setTimeout(closeRevisionDetails,0);},{once:true});
+})();
+</script>
+
+<script id="revision-toc-script">
+(function(){
+  var panel=document.getElementById("revisionPanel");
+  var nav=document.getElementById("revisionToc");
+  var links=document.getElementById("revisionTocLinks");
+  if(!panel||!nav||!links||nav.dataset.ready==="1")return;
+  var units=Array.prototype.slice.call(panel.querySelectorAll(".revision-unit"));
+  var count=0;
+  units.forEach(function(unit,index){
+    var heading=unit.querySelector(":scope > h3")||unit.querySelector("h3");
+    if(!heading)return;
+    var title=(heading.textContent||"").trim();
+    if(title.indexOf("Bài ")!==0&&title.indexOf("Ôn tập ")!==0)return;
+    if(!unit.id){
+      var id="revision-toc-target-"+(index+1);
+      while(document.getElementById(id))id=id+"x";
+      unit.id=id;
+    }
+    var link=document.createElement("a");
+    link.className="revision-toc-link";
+    link.href="#"+unit.id;
+    link.textContent=title;
+    link.title=title;
+    link.addEventListener("click",function(event){
+      event.preventDefault();
+      var box=nav.querySelector("details");
+      if(box)box.open=false;
+      var reduce=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      unit.scrollIntoView({behavior:reduce?"auto":"smooth",block:"start"});
+    });
+    links.appendChild(link);
+    count++;
+  });
+  nav.dataset.ready="1";
+  if(!count)nav.hidden=true;
 })();
 </script>
 </body>
