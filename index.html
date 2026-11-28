@@ -3196,6 +3196,9 @@ const chatHubLauncher=document.getElementById("chatHubLauncher");if(chatHubLaunc
 if(messengerLauncher)messengerLauncher.style.display="none";
 document.getElementById("messengerHeading").textContent=data.role==="teacher"?"Tin nhắn học sinh":"Trò chuyện với cô";
 document.getElementById("messengerSubheading").textContent=data.role==="teacher"?"Trao đổi riêng với từng học sinh":"Cô sẽ phản hồi tại đây";
+const chatTeacherOption=document.querySelector("#chatHubTeacher strong"),chatTeacherHint=document.querySelector("#chatHubTeacher small");
+if(chatTeacherOption)chatTeacherOption.textContent=data.role==="teacher"?"Nhắn tin với học sinh":"Trò chuyện với cô";
+if(chatTeacherHint)chatTeacherHint.textContent=data.role==="teacher"?"Tìm và nhắn riêng từng học sinh":"Nhắn tin riêng với giáo viên";
 document.getElementById("messengerTeacherPanel").classList.toggle("hidden",data.role!=="teacher");
 document.getElementById("messengerStudentPanel").classList.toggle("hidden",data.role!=="student");
 
@@ -5114,20 +5117,20 @@ aiForm.addEventListener("submit",async(event)=>{
  addAiMessage(question,"user");
  aiInput.value="";
  aiSend.disabled=true;aiSend.textContent="...";
- aiStatus.textContent="Trợ lí đang suy nghĩ...";
+ aiStatus.textContent="Tiểu Ái đang suy nghĩ...";
  const transcript=aiHistory.slice(-6).map(m=>(m.role==="user"?"Học sinh: ":"Trợ lí: ")+m.content).join("\n");
  const prompt=(transcript?transcript+"\n":"")+"Câu hỏi hiện tại: "+question;
  try{
   const {data,error}=await supabaseClient.functions.invoke("learning-api",{body:{action:"study_assistant",prompt}});
   if(error)throw error;
-  if(!data?.success)throw new Error(data?.error||"Trợ lí chưa thể trả lời lúc này.");
-  const answer=String(data.answer||"Trợ lí chưa tạo được câu trả lời.");
+  if(!data?.success)throw new Error(data?.error||"Tiểu Ái chưa thể trả lời lúc này.");
+  const answer=String(data.answer||"Tiểu Ái chưa tạo được câu trả lời.");
   addAiMessage(answer,"bot");
   aiHistory.push({role:"user",content:question},{role:"assistant",content:answer});
   aiHistory=aiHistory.slice(-12);
-  aiStatus.textContent="Câu trả lời do AI gợi ý. Em hãy suy nghĩ và tự hoàn thiện bài nhé.";
+  aiStatus.textContent="Tiểu Ái đưa ra gợi ý. Em hãy suy nghĩ và tự hoàn thiện bài nhé.";
  }catch(err){
-  addAiMessage("Mình chưa kết nối được trợ lí AI: "+(err.message||"Lỗi kết nối")+". Em thử lại sau nhé.","bot");
+  addAiMessage("Tiểu Ái hiện chưa kết nối được: "+(err.message||"Lỗi kết nối")+". Em thử lại sau nhé.","bot");
   aiStatus.textContent="Kiểm tra cấu hình AI trên máy chủ nếu lỗi tiếp tục.";
  }finally{aiSend.disabled=false;aiSend.textContent="Gửi";aiInput.focus();}
 });
