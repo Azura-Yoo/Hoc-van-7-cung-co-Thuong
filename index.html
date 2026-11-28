@@ -3240,7 +3240,7 @@ const bulkFileInput=document.getElementById("bulkStudentFile");
 const bulkTextArea=document.getElementById("bulkStudentList");
 const bulkPreview=document.getElementById("bulkStudentPreview");
 const parseStudentNames=text=>{
-  const rows=String(text||"").split(/\r?\n/).map(line=>line.trim()).filter(Boolean);
+  const rows=String(text||"").replace(/^\uFEFF/,"").split(/\r?\n/).map(line=>line.trim()).filter(Boolean);
   return rows.map(line=>line.split(/[|;,]/)[0].trim().replace(/^["']|["']$/g,""))
     .filter(name=>name&&!/^(họ\s*tên|họ\s*và\s*tên|tên\s*học\s*sinh|full\s*name|name)$/i.test(name));
 };
