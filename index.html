@@ -572,6 +572,55 @@ p,li,label,summary,a,small,strong,em,span,div{
   .home-topbar #logoutButton{min-width:104px!important;padding:9px 12px!important}
 }
 </style>
+
+<style id="teacher-bars-viewport-fixed">
+/* Giu ca hai thanh tren man hinh khi cuon dai trang giao vien.
+   Dung fixed thay sticky vi teacherPanel la CSS grid, sticky item bi stretch. */
+#homeSection:has(#teacherPanel:not(.hidden)){
+  padding-top:132px!important;
+}
+#homeSection:has(#teacherPanel:not(.hidden))>.home-topbar{
+  position:fixed!important;
+  top:8px!important;
+  left:50%!important;
+  transform:translateX(-50%)!important;
+  width:min(1340px,calc(100vw - 32px))!important;
+  margin:0!important;
+  z-index:10060!important;
+  box-sizing:border-box!important;
+}
+#teacherPanel:not(.hidden) #teacherQuickNav{
+  position:fixed!important;
+  top:82px!important;
+  left:50%!important;
+  transform:translateX(-50%)!important;
+  width:min(1340px,calc(100vw - 32px))!important;
+  margin:0!important;
+  z-index:10050!important;
+  box-sizing:border-box!important;
+}
+#teacherPanel [id="teacherStudentsTop"],
+#teacherPanel #progressDashboard,
+#teacherPanel #teacherCreateAssignment,
+#teacherPanel #teacherDeadlines,
+#teacherPanel #teacherSubmissions,
+#revisionPanel{scroll-margin-top:160px!important}
+@media(max-width:650px){
+  #homeSection:has(#teacherPanel:not(.hidden)){padding-top:126px!important}
+  #homeSection:has(#teacherPanel:not(.hidden))>.home-topbar{
+    top:4px!important;width:calc(100vw - 20px)!important;
+  }
+  #teacherPanel:not(.hidden) #teacherQuickNav{
+    top:72px!important;width:calc(100vw - 20px)!important;
+  }
+  #teacherPanel [id="teacherStudentsTop"],
+  #teacherPanel #progressDashboard,
+  #teacherPanel #teacherCreateAssignment,
+  #teacherPanel #teacherDeadlines,
+  #teacherPanel #teacherSubmissions,
+  #revisionPanel{scroll-margin-top:145px!important}
+}
+</style>
 </head>
 
 <body>
