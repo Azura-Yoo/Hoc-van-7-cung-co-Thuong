@@ -407,6 +407,17 @@ p,li,label,summary,a,small,strong,em,span,div{
  #revisionPanel{padding:14px;margin-top:14px}
  .student-assignment-item{padding:12px!important}
 }
+
+.inbox-message{padding:12px 14px;margin:9px 0;border:1px solid #e9ddca;border-radius:12px;background:#fff;overflow-wrap:anywhere}
+.inbox-message.mine{background:#f3eadc;margin-left:5%;border-color:#dfcbb5}
+.inbox-message.theirs{background:#fff;margin-right:5%}
+.inbox-message .meta{font-size:12px;color:#88796d;margin-bottom:6px}
+.inbox-message .body{white-space:pre-wrap;line-height:1.65}
+.inbox-thread{padding:14px;margin:12px 0;background:#fffdf9;border:1px solid #e9ddca;border-radius:14px}
+.inbox-thread h3{margin:0 0 8px;color:#68452f}
+.answer-release{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 0}
+.answer-release .status{font-size:13px;color:#6f6257}
+@media(max-width:650px){#teacherInbox .formgrid{grid-template-columns:1fr!important}#teacherInboxForm{display:block!important}#teacherInboxForm button{width:100%}}
 </style>
 </head>
 
@@ -462,6 +473,7 @@ p,li,label,summary,a,small,strong,em,span,div{
   <a href="#teacherCreateAssignment">📝 Giao bài</a>
   <a href="#teacherDeadlines">⏰ Hạn nộp</a>
   <a href="#teacherSubmissions">📥 Bài nộp</a>
+  <a href="#teacherInbox">✉️ Hòm thư</a>
   <a href="#revisionPanel">📚 Hệ thống kiến thức</a>
 </nav>
 
@@ -630,17 +642,49 @@ p,li,label,summary,a,small,strong,em,span,div{
     <div id="submissionList"></div>
   </div>
 
+
+
+<section id="teacherInbox" class="submission-section" style="margin-top:20px;">
+  <h2>✉️ Hòm thư học sinh</h2>
+  <p class="sub">Trao đổi riêng với từng học sinh. Điểm và nhận xét sau khi chấm bài cũng được gửi tự động vào đây.</p>
+  <button type="button" id="refreshTeacherInbox">Làm mới hòm thư</button>
+  <div id="teacherInboxMessage" class="message" aria-live="polite"></div>
+  <div class="formgrid" style="display:grid;grid-template-columns:minmax(180px,260px) 1fr;gap:12px;align-items:end;margin:12px 0;">
+    <div><label for="teacherInboxStudent">Chọn học sinh</label><select id="teacherInboxStudent"><option value="">Đang tải danh sách...</option></select></div>
+    <form id="teacherInboxForm" style="display:flex;gap:8px;align-items:end;margin:0;padding:0;background:transparent;border:0;">
+      <div style="flex:1"><label for="teacherInboxText">Tin nhắn gửi học sinh</label><textarea id="teacherInboxText" rows="2" maxlength="12000" required placeholder="Nhập nội dung trao đổi..."></textarea></div>
+      <button type="submit" style="margin:0;white-space:nowrap;">Gửi</button>
+    </form>
+  </div>
+  <div id="teacherInboxThreads"></div>
+</section>
+
 </div>
 
 <div id="studentPanel" class="hidden">
 <nav class="student-quick-nav" aria-label="Mục lục học sinh">
   <a href="#studentAssignments">📝 Bài tập của em</a>
+  <a href="#studentInbox">✉️ Hòm thư</a>
   <a href="#revisionPanel">📚 Ôn tập Ngữ văn 7</a>
 </nav>
 <h2>Bài tập của em</h2>
 <p class="sub">Những bài tập cô Thương đã giao cho lớp mình.</p>
 <div id="studentAssignmentMessage" class="message">Đang chờ tải bài tập...</div>
 <div id="studentAssignments"></div>
+
+<div id="studentInbox" class="submission-section" style="margin-top:18px;padding:18px;background:#fffaf3;border:1px solid #e9ddca;border-radius:16px;">
+  <h2>✉️ Hòm thư của em</h2>
+  <p class="sub">Điểm, nhận xét của cô và những trao đổi riêng sẽ được lưu tại đây.</p>
+  <button type="button" id="refreshStudentInbox">Làm mới hòm thư</button>
+  <div id="studentInboxMessage" class="message" aria-live="polite"></div>
+  <div id="studentInboxMessages"></div>
+  <form id="studentInboxForm" style="margin-top:14px;padding:14px;background:#fff;border:1px solid #e9ddca;border-radius:12px;">
+    <label for="studentInboxText">Gửi tin nhắn cho cô</label>
+    <textarea id="studentInboxText" rows="3" maxlength="12000" required placeholder="Em muốn trao đổi điều gì với cô?"></textarea>
+    <button type="submit">Gửi tin nhắn</button>
+  </form>
+</div>
+
 </div>
 
 <!-- KHO ÔN TẬP -->
@@ -2876,12 +2920,111 @@ async function loadAdminTeacherClassManager(){
   };
 }
 
+
+
+/* HÒM THƯ HỌC SINH - tin nhắn riêng, thông báo điểm và đáp án công bố */
+function renderInboxMessage(container,msg,currentUserId,teacherName){
+  const node=document.createElement("article");
+  node.className="inbox-message "+(msg.sender_id===currentUserId?"mine":"theirs");
+  const meta=document.createElement("div");meta.className="meta";
+  const isGrade=msg.message_type==="grade_feedback";
+  const isAnswer=msg.message_type==="answer_published";
+  meta.textContent=(isGrade?"📊 Kết quả chấm bài · ":isAnswer?"📘 Đáp án mới · ":msg.sender_id===currentUserId?"Bạn đã gửi · ":"Tin nhắn mới · ")+new Date(msg.created_at).toLocaleString("vi-VN");
+  const subject=document.createElement("strong");subject.textContent=msg.subject|| (isGrade?"Kết quả bài tập":"Trao đổi");
+  const body=document.createElement("div");body.className="body";body.textContent=msg.body||"";
+  node.append(meta,subject,body);container.appendChild(node);
+}
+async function loadTeacherInbox(){
+  const list=document.getElementById("teacherInboxThreads");
+  const note=document.getElementById("teacherInboxMessage");
+  const select=document.getElementById("teacherInboxStudent");
+  if(!list||!note||!select||!supabaseClient||!currentTeacherId)return;
+  note.textContent="Đang tải hòm thư...";
+  const [mr,sr]=await Promise.all([
+    supabaseClient.from("student_inbox_messages").select("id,teacher_id,student_id,sender_id,recipient_id,message_type,subject,body,read_at,created_at").eq("teacher_id",currentTeacherId).order("created_at",{ascending:true}),
+    supabaseClient.from("profiles").select("id,full_name,class_name").eq("role","student").eq("teacher_id",currentTeacherId).order("class_name").order("full_name")
+  ]);
+  if(mr.error||sr.error){note.textContent="Chưa tải được hòm thư: "+(mr.error||sr.error).message;return;}
+  const students=sr.data||[],messages=mr.data||[];
+  const keep=select.value;select.replaceChildren();
+  const placeholder=document.createElement("option");placeholder.value="";placeholder.textContent="Chọn học sinh để nhắn tin";select.appendChild(placeholder);
+  students.forEach(st=>{
+    const o=document.createElement("option");o.value=st.id;o.textContent=(st.class_name||"Chưa xếp lớp")+" · "+(st.full_name||"Học sinh");select.appendChild(o);
+  });
+  if(students.some(st=>st.id===keep))select.value=keep;
+  const composer=document.getElementById("teacherInboxForm");
+  composer.onsubmit=async ev=>{
+    ev.preventDefault();
+    const studentId=select.value,input=document.getElementById("teacherInboxText"),button=composer.querySelector("button[type=submit]");
+    if(!studentId){note.textContent="Cô hãy chọn học sinh trước khi gửi tin nhắn.";return;}
+    if(!input.value.trim())return;
+    button.disabled=true;
+    const {error}=await supabaseClient.from("student_inbox_messages").insert({teacher_id:currentTeacherId,student_id:studentId,sender_id:currentTeacherId,recipient_id:studentId,message_type:"message",subject:"Trao đổi từ cô",body:input.value.trim()});
+    if(error){note.textContent="Chưa gửi được tin nhắn: "+error.message;button.disabled=false;return;}
+    input.value="";button.disabled=false;await loadTeacherInbox();
+  };
+  const unread=messages.filter(m=>m.recipient_id===currentTeacherId&&!m.read_at).map(m=>m.id);
+  if(unread.length)await supabaseClient.from("student_inbox_messages").update({read_at:new Date().toISOString()}).in("id",unread);
+  const grouped=new Map();
+  messages.forEach(m=>{if(!grouped.has(m.student_id))grouped.set(m.student_id,[]);grouped.get(m.student_id).push(m);});
+  list.replaceChildren();
+  if(!students.length){note.textContent="Chưa có học sinh trong các lớp được phân quyền.";return;}
+  if(!messages.length){note.textContent="Hòm thư chưa có tin nhắn. Cô có thể chọn học sinh phía trên để gửi tin đầu tiên.";return;}
+  note.textContent="Có "+messages.length+" tin nhắn trong "+grouped.size+" cuộc trao đổi.";
+  students.filter(st=>grouped.has(st.id)).forEach(st=>{
+    const thread=document.createElement("section");thread.className="inbox-thread";
+    const heading=document.createElement("h3");heading.textContent=(st.class_name||"")+" · "+(st.full_name||"Học sinh");
+    thread.appendChild(heading);
+    grouped.get(st.id).forEach(m=>renderInboxMessage(thread,m,currentTeacherId));
+    const form=document.createElement("form");form.style.cssText="display:flex;gap:8px;align-items:end;margin-top:10px;";
+    const input=document.createElement("textarea");input.rows=2;input.maxLength=12000;input.required=true;input.placeholder="Trả lời học sinh...";
+    const send=document.createElement("button");send.type="submit";send.textContent="Trả lời";send.style.cssText="margin:0;white-space:nowrap;";
+    form.append(input,send);
+    form.onsubmit=async ev=>{
+      ev.preventDefault();send.disabled=true;
+      const {error}=await supabaseClient.from("student_inbox_messages").insert({teacher_id:currentTeacherId,student_id:st.id,sender_id:currentTeacherId,recipient_id:st.id,message_type:"message",subject:"Trao đổi từ cô",body:input.value.trim()});
+      if(error){note.textContent="Chưa gửi được tin nhắn: "+error.message;send.disabled=false;return;}
+      await loadTeacherInbox();
+    };
+    thread.appendChild(form);list.appendChild(thread);
+  });
+}
+async function loadStudentInbox(studentId,teacherId){
+  const list=document.getElementById("studentInboxMessages");
+  const note=document.getElementById("studentInboxMessage");
+  const form=document.getElementById("studentInboxForm");
+  if(!list||!note||!form||!supabaseClient||!studentId||!teacherId){if(note)note.textContent="Tài khoản chưa được liên kết với giáo viên phụ trách.";return;}
+  const load=async()=>{
+    note.textContent="Đang tải hòm thư...";
+    const {data,error}=await supabaseClient.from("student_inbox_messages")
+      .select("id,teacher_id,student_id,sender_id,recipient_id,message_type,subject,body,read_at,created_at")
+      .eq("student_id",studentId).order("created_at",{ascending:true});
+    if(error){note.textContent="Chưa tải được hòm thư: "+error.message;return;}
+    const messages=data||[],unread=messages.filter(m=>m.recipient_id===studentId&&!m.read_at).map(m=>m.id);
+    if(unread.length)await supabaseClient.from("student_inbox_messages").update({read_at:new Date().toISOString()}).in("id",unread);
+    list.replaceChildren();
+    if(!messages.length)note.textContent="Hòm thư chưa có tin nhắn. Em có thể gửi tin nhắn cho cô ở bên dưới.";
+    else note.textContent="Hòm thư có "+messages.length+" tin nhắn.";
+    messages.forEach(m=>renderInboxMessage(list,m,studentId));
+  };
+  document.getElementById("refreshStudentInbox").onclick=load;
+  form.onsubmit=async ev=>{
+    ev.preventDefault();const input=document.getElementById("studentInboxText"),button=form.querySelector("button[type=submit]");
+    button.disabled=true;
+    const {error}=await supabaseClient.from("student_inbox_messages").insert({teacher_id:teacherId,student_id:studentId,sender_id:studentId,recipient_id:teacherId,message_type:"message",subject:"Tin nhắn từ học sinh",body:input.value.trim()});
+    if(error){note.textContent="Chưa gửi được tin nhắn: "+error.message;button.disabled=false;return;}
+    input.value="";button.disabled=false;await load();
+  };
+  await load();
+}
+document.getElementById("refreshTeacherInbox")?.addEventListener("click",loadTeacherInbox);
+
 async function showUser(user){
 if(!supabaseClient||!user)return;
 
 const {data,error}=await supabaseClient
 .from("profiles")
-.select("full_name, role, class_name, is_platform_admin")
+.select("full_name, role, class_name, teacher_id, is_platform_admin")
 .eq("id",user.id)
 .single();
 
@@ -2924,11 +3067,13 @@ await loadStudents();
 await loadProgressDashboard();
 await loadSubmissions();
 await loadTeacherAssignmentDeadlines();
+await loadTeacherInbox();
 }
 
 if(data.role==="student"){
 currentTeacherId=null;
 await loadAssignments(data.class_name);
+await loadStudentInbox(user.id,data.teacher_id);
 }
 if(window.initStemFeatures) await window.initStemFeatures(data);
 }
@@ -3630,7 +3775,7 @@ createAssignmentForm.addEventListener("submit", async (event) => {
         }
         const {error:rubricError}=await supabaseClient.from("assignment_rubrics").upsert({
           assignment_id:assignment.id,teacher_id:user.id,answer_text:answerKeyText,
-          file_paths:rubricPaths,file_names:rubricNames,updated_at:new Date().toISOString()
+          file_paths:rubricPaths,file_names:rubricNames,is_published:false,published_at:null,updated_at:new Date().toISOString()
         },{onConflict:"assignment_id"});
         if(rubricError) throw rubricError;
 
@@ -4278,7 +4423,43 @@ studentKeys.forEach(k=>count+=ag.students[k].submissions.length);
 
 assignmentSummary.textContent=((ag.assignment&&ag.assignment.title)||"Bài tập chưa xác định")+" • "+studentKeys.length+" học sinh • "+count+" lượt nộp";
 assignmentSummary.style.cssText="cursor:pointer;font-weight:600;color:#496b59;padding:4px 0;";
+
 assignmentDetails.appendChild(assignmentSummary);
+
+// Cô chủ động công bố đáp án cho toàn bộ học sinh của lớp sau khi chấm xong.
+const releaseBox=document.createElement("div");
+releaseBox.className="answer-release";
+const releaseStatus=document.createElement("span");
+releaseStatus.className="status";
+const releaseButton=document.createElement("button");
+releaseButton.type="button";
+releaseButton.style.cssText="margin:0;padding:8px 12px;font-size:13px;";
+releaseButton.textContent="Đang kiểm tra đáp án...";
+releaseButton.disabled=true;
+releaseBox.append(releaseStatus,releaseButton);
+assignmentDetails.appendChild(releaseBox);
+const refreshAnswerRelease=async()=>{
+  const {data:rubric,error:rubricError}=await supabaseClient.from("assignment_rubrics")
+    .select("answer_text,file_paths,is_published").eq("assignment_id",ak).eq("teacher_id",user.id).maybeSingle();
+  if(rubricError){releaseStatus.textContent="Chưa tải được trạng thái đáp án: "+rubricError.message;return;}
+  const hasAnswer=!!(rubric&&(String(rubric.answer_text||"").trim()||(rubric.file_paths||[]).length));
+  if(!hasAnswer){releaseStatus.textContent="Bài này chưa có đáp án hoặc tệp hướng dẫn chấm.";releaseButton.disabled=true;releaseButton.textContent="Chưa có đáp án";return;}
+  releaseButton.disabled=false;
+  releaseStatus.textContent=rubric.is_published?"Đáp án đang hiển thị với cả lớp.":"Đáp án hiện chỉ giáo viên xem được.";
+  releaseButton.textContent=rubric.is_published?"Thu hồi đáp án":"Công bố đáp án cho cả lớp";
+  releaseButton.onclick=async()=>{
+    releaseButton.disabled=true;
+    const next=!rubric.is_published;
+    const {error}=await supabaseClient.from("assignment_rubrics")
+      .update({is_published:next,published_at:next?new Date().toISOString():null})
+      .eq("assignment_id",ak).eq("teacher_id",user.id);
+    if(error){releaseStatus.textContent="Chưa cập nhật được: "+error.message;releaseButton.disabled=false;return;}
+    releaseStatus.textContent=next?"Đã công bố đáp án cho toàn bộ học sinh trong lớp.":"Đã thu hồi quyền xem đáp án.";
+    refreshAnswerRelease();
+  };
+};
+refreshAnswerRelease();
+
 
 // Nội dung đề được xem trong mục Quản lý hạn nộp và gia hạn bài tập.
 // Khu vực xem bài học sinh nộp chỉ tập trung vào danh sách và bài làm đã nộp.
@@ -4413,7 +4594,7 @@ saveButton.textContent="Lưu điểm và nhận xét";
 return;
 }
 
-result.textContent="Đã lưu điểm và nhận xét thành công!";
+result.textContent="Đã lưu điểm và nhận xét. Học sinh sẽ nhận thông báo trong hòm thư khi điểm hoặc nhận xét được cập nhật.";
 saveButton.disabled=false;
 saveButton.textContent="Lưu điểm và nhận xét";
 });
@@ -4511,6 +4692,15 @@ message.textContent="Không tải được trạng thái bài nộp: "+submissio
 return;
 }
 
+
+const publishedAnswerMap=new Map();
+const answerResult=await supabaseClient.from("assignment_rubrics")
+  .select("assignment_id,answer_text,file_paths,file_names")
+  .in("assignment_id",data.map(x=>x.id)).eq("is_published",true);
+if(!answerResult.error){
+  (answerResult.data||[]).forEach(row=>publishedAnswerMap.set(row.assignment_id,row));
+}
+
 const submittedMap=new Map();
 (submissions||[]).forEach(item=>{
 if(!submittedMap.has(item.assignment_id))submittedMap.set(item.assignment_id,[]);
@@ -4536,7 +4726,40 @@ const body=document.createElement("div");
 body.textContent=assignment.body||"Bài tập này chưa có nội dung đề.";
 body.style.cssText="white-space:pre-wrap;line-height:1.75;margin-top:12px;";
 bodyDetails.append(bodySummary,body);
+
 card.append(title,bodyDetails);
+const publishedAnswer=publishedAnswerMap.get(assignment.id);
+if(publishedAnswer){
+  const answerDetails=document.createElement("details");
+  answerDetails.style.cssText="margin:12px 0;padding:12px 14px;background:#fff8ed;border:1px solid #e9ddca;border-radius:11px;";
+  const answerSummary=document.createElement("summary");
+  answerSummary.textContent="📘 Đáp án và hướng dẫn chấm cô đã công bố";
+  answerSummary.style.cssText="cursor:pointer;font-weight:700;color:#68452f;";
+  answerDetails.appendChild(answerSummary);
+  if(publishedAnswer.answer_text){
+    const answerText=document.createElement("div");
+    answerText.textContent=publishedAnswer.answer_text;
+    answerText.style.cssText="white-space:pre-wrap;line-height:1.75;margin-top:12px;";
+    answerDetails.appendChild(answerText);
+  }
+  const paths=Array.isArray(publishedAnswer.file_paths)?publishedAnswer.file_paths:[];
+  const names=Array.isArray(publishedAnswer.file_names)?publishedAnswer.file_names:[];
+  for(let fi=0;fi<paths.length;fi++){
+    const fileLink=document.createElement("a");
+    fileLink.href="#";
+    fileLink.textContent="⬇️ Tải đáp án: "+(names[fi]||("Tệp "+(fi+1)));
+    fileLink.style.cssText="display:block;margin-top:10px;color:#68452f;font-weight:700;";
+    fileLink.addEventListener("click",async ev=>{
+      ev.preventDefault();
+      const signed=await supabaseClient.storage.from("teacher-answer-keys").createSignedUrl(paths[fi],3600,{download:names[fi]||true});
+      if(signed.error||!signed.data?.signedUrl){fileLink.textContent="Chưa tải được tệp đáp án.";return;}
+      window.location.assign(signed.data.signedUrl);
+    });
+    answerDetails.appendChild(fileLink);
+  }
+  card.appendChild(answerDetails);
+}
+
 
 const isPastDeadline=!!assignment.due_at&&new Date(assignment.due_at).getTime()<Date.now();
 const deadlineInfo=document.createElement("p");
