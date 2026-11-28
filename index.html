@@ -481,6 +481,25 @@ p,li,label,summary,a,small,strong,em,span,div{
  #messengerWindow{position:fixed;right:8px;bottom:72px;width:calc(100vw - 16px);height:min(650px,calc(100dvh - 90px));border-radius:16px}
 }
 
+/* CHAT HUB + STUDENT SEARCH */
+#messengerLauncher,#aiLauncher{display:none!important}
+#chatHubLauncher{display:none;position:fixed;right:22px;bottom:22px;z-index:10040;align-items:center;gap:9px;border:0;border-radius:28px;padding:13px 20px;background:#0866ff;color:#fff;font-weight:700;box-shadow:0 5px 18px rgba(0,0,0,.2);cursor:pointer}
+#chatHubLauncher:hover{background:#0757d5}
+#chatHub{display:none;position:fixed;right:22px;bottom:82px;z-index:10041;width:min(290px,calc(100vw - 28px));padding:8px;background:#fff;border:1px solid #e4e6eb;border-radius:16px;box-shadow:0 8px 32px rgba(0,0,0,.2)}
+#chatHub.open{display:grid;gap:5px}
+.chat-hub-option{display:flex;align-items:center;gap:11px;width:100%;padding:12px;border:0;border-radius:11px;background:#fff;color:#1c1e21;text-align:left;cursor:pointer}
+.chat-hub-option:hover{background:#f0f2f5}
+.chat-hub-option>span:first-child{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:#e7f3ff;font-size:19px;flex:none}
+.chat-hub-option strong,.chat-hub-option small{display:block}
+.chat-hub-option strong{font-size:14px}
+.chat-hub-option small{margin-top:2px;color:#65676b;font-size:11px}
+#teacherInboxSearch{width:100%;margin:5px 0 8px;padding:10px 12px;border:1px solid #d8dce2;border-radius:10px;background:#fff;font-size:13px;outline:none}
+#teacherInboxSearch:focus{border-color:#0866ff;box-shadow:0 0 0 2px rgba(8,102,255,.12)}
+#teacherInboxStudent{width:100%}
+@media(max-width:650px){
+ #chatHubLauncher{right:12px;bottom:14px;padding:12px 17px}
+ #chatHub{right:12px;bottom:72px}
+}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet"><style id="vanhocso-unified-font">:root{--vh-font-family:"Quicksand",Arial,sans-serif}html,body,body *{font-family:var(--vh-font-family)!important;font-synthesis:none}html{-webkit-text-size-adjust:100%;text-size-adjust:100%}body{line-height:1.6;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}h1,h2,h3,h4,h5,h6{font-family:var(--vh-font-family)!important;line-height:1.35}button,input,select,textarea{font-family:var(--vh-font-family)!important}</style>
@@ -2792,10 +2811,15 @@ p,li,label,summary,a,small,strong,em,span,div{
 
 <div id="messengerWidget">
 <button id="messengerLauncher" type="button" aria-label="Mở trò chuyện">💬 <span id="messengerLauncherText">Nhắn cô</span></button>
+<div id="chatHub" aria-label="Chọn cách trò chuyện">
+  <button type="button" id="chatHubTeacher" class="chat-hub-option"><span>💬</span><span><strong>Trò chuyện với cô</strong><small>Nhắn tin riêng với giáo viên</small></span></button>
+  <button type="button" id="chatHubAi" class="chat-hub-option"><span>🌿</span><span><strong>Tiểu Ái</strong><small>Người bạn đồng hành học Ngữ văn</small></span></button>
+</div>
+<button type="button" id="chatHubLauncher" aria-label="Mở các lựa chọn trò chuyện">💬 <span>Trò chuyện</span></button>
 <section id="messengerWindow" aria-label="Trò chuyện">
 <header class="messenger-head"><div><strong id="messengerHeading">Trò chuyện với cô</strong><small id="messengerSubheading">Trao đổi riêng cùng giáo viên</small></div><button id="messengerClose" type="button" aria-label="Thu nhỏ">−</button></header>
 <div id="messengerTeacherPanel" class="messenger-panel hidden">
-<div class="messenger-toolbar"><label for="teacherInboxStudent">Cuộc trò chuyện</label><select id="teacherInboxStudent"><option value="">Đang tải danh sách học sinh...</option></select></div>
+<div class="messenger-toolbar"><label for="teacherInboxSearch">Tìm học sinh theo tên hoặc lớp</label><input id="teacherInboxSearch" type="search" autocomplete="off" placeholder="Nhập tên học sinh hoặc lớp..."><select id="teacherInboxStudent" aria-label="Chọn học sinh"><option value="">Đang tải danh sách học sinh...</option></select></div>
 <div id="teacherInboxMessage" class="messenger-note" aria-live="polite"></div><div id="teacherInboxThreads" class="messenger-messages"></div>
 <form id="teacherInboxForm" class="messenger-compose"><textarea id="teacherInboxText" rows="1" maxlength="12000" required placeholder="Nhập tin nhắn cho học sinh..."></textarea><button type="submit">Gửi</button></form>
 <button type="button" id="refreshTeacherInbox" hidden>Làm mới</button></div>
@@ -2808,7 +2832,7 @@ p,li,label,summary,a,small,strong,em,span,div{
 
 <div id="aiChat" aria-label="Trợ lí AI Ngữ văn">
   <div class="ai-head">
-    <div><strong>Trợ lí học tập Ngữ văn</strong><small>Đồng hành cùng em trong từng bài học</small></div>
+    <div><strong>Tiểu Ái</strong><small>Người bạn đồng hành học Ngữ văn</small></div>
     <button class="ai-close" id="aiClose" type="button" aria-label="Đóng">×</button>
   </div>
   <div class="ai-intro">Em có thể hỏi kiến thức, nhờ gợi ý đọc hiểu, tìm ý hoặc góp ý bài viết. Trợ lí sẽ hướng dẫn từng bước để em tự hoàn thành bài.</div>
@@ -2818,9 +2842,9 @@ p,li,label,summary,a,small,strong,em,span,div{
     <button type="button" data-prompt="Hướng dẫn em các bước đọc hiểu một văn bản truyện.">Đọc hiểu truyện</button>
   </div>
   <div class="ai-messages" id="aiMessages" aria-live="polite">
-    <div class="ai-msg bot">Chào em! 🌿 Em đang vướng ở phần kiến thức hay bài tập nào? Hãy gửi câu hỏi, cô trợ lí sẽ cùng em tháo gỡ nhé.</div>
+    <div class="ai-msg bot">Chào em! 🌿 Em đang vướng ở phần kiến thức hay bài tập nào? Hãy gửi câu hỏi, Tiểu Ái sẽ cùng em tháo gỡ nhé.</div>
   </div>
-  <div class="ai-status" id="aiStatus">Trợ lí AI hỗ trợ học tập, không thay em làm bài.</div>
+  <div class="ai-status" id="aiStatus">Tiểu Ái gợi ý và đồng hành, không làm bài thay em.</div>
   <form class="ai-compose" id="aiForm">
     <textarea id="aiInput" rows="1" maxlength="3000" placeholder="Nhập câu hỏi của em..." required></textarea>
     <button type="submit" id="aiSend">Gửi</button>
@@ -3056,9 +3080,18 @@ async function loadTeacherInbox(){
   ]);
   if(mr.error||sr.error){note.textContent="Chưa tải được tin nhắn: "+(mr.error||sr.error).message;return;}
   const students=sr.data||[],messages=mr.data||[],keep=select.value;
-  select.replaceChildren();const placeholder=document.createElement("option");placeholder.value="";placeholder.textContent="Chọn học sinh để trò chuyện";select.appendChild(placeholder);
-  students.forEach(st=>{const o=document.createElement("option");o.value=st.id;o.textContent=(st.class_name||"Chưa xếp lớp")+" · "+(st.full_name||"Học sinh");select.appendChild(o);});
-  if(students.some(st=>st.id===keep))select.value=keep;else if(students.length)select.value=students[0].id;
+  const search=document.getElementById("teacherInboxSearch");
+  const query=(search?.value||"").trim().toLocaleLowerCase("vi");
+  const filteredStudents=students.filter(st=>{
+    const name=String(st.full_name||"").toLocaleLowerCase("vi");
+    const cls=String(st.class_name||"").toLocaleLowerCase("vi");
+    return !query||name.includes(query)||cls.includes(query)||(cls+" "+name).includes(query);
+  });
+  select.replaceChildren();const placeholder=document.createElement("option");placeholder.value="";placeholder.textContent=filteredStudents.length?"Chọn học sinh để trò chuyện":"Không tìm thấy học sinh phù hợp";select.appendChild(placeholder);
+  filteredStudents.forEach(st=>{const o=document.createElement("option");o.value=st.id;o.textContent=(st.class_name||"Chưa xếp lớp")+" · "+(st.full_name||"Học sinh");select.appendChild(o);});
+  if(filteredStudents.some(st=>st.id===keep))select.value=keep;
+  else if(!query&&students.some(st=>st.id===keep))select.value=keep;
+  else if(!query&&students.length)select.value=students[0].id;
   const renderConversation=async()=>{
     const studentId=select.value;list.replaceChildren();
     if(!studentId){note.textContent="Chọn một học sinh để bắt đầu trò chuyện.";return;}
@@ -3069,6 +3102,20 @@ async function loadTeacherInbox(){
     conversation.forEach(m=>renderInboxMessage(list,m,currentTeacherId));list.scrollTop=list.scrollHeight;
   };
   select.onchange=renderConversation;
+  if(search)search.oninput=()=>{
+    const current=select.value;
+    const q=search.value.trim().toLocaleLowerCase("vi");
+    const matches=students.filter(st=>{
+      const name=String(st.full_name||"").toLocaleLowerCase("vi"),cls=String(st.class_name||"").toLocaleLowerCase("vi");
+      return !q||name.includes(q)||cls.includes(q)||(cls+" "+name).includes(q);
+    });
+    select.replaceChildren();
+    const opt=document.createElement("option");opt.value="";opt.textContent=matches.length?"Chọn học sinh để trò chuyện":"Không tìm thấy học sinh phù hợp";select.appendChild(opt);
+    matches.forEach(st=>{const o=document.createElement("option");o.value=st.id;o.textContent=(st.class_name||"Chưa xếp lớp")+" · "+(st.full_name||"Học sinh");select.appendChild(o);});
+    if(matches.some(st=>st.id===current))select.value=current;
+    list.replaceChildren();
+    if(select.value)renderConversation();else note.textContent=matches.length?"Chọn học sinh trong kết quả tìm kiếm.":"Không tìm thấy học sinh phù hợp.";
+  };
   composer.onsubmit=async ev=>{
     ev.preventDefault();const studentId=select.value,input=document.getElementById("teacherInboxText"),button=composer.querySelector("button[type=submit]");
     if(!studentId){note.textContent="Cô hãy chọn học sinh trước khi gửi tin nhắn.";return;}if(!input.value.trim())return;
@@ -3114,6 +3161,16 @@ const messengerLauncher=document.getElementById("messengerLauncher"),messengerWi
 function stopMessengerPolling(){if(messengerPollTimer){clearInterval(messengerPollTimer);messengerPollTimer=null;}}
 function startMessengerPolling(){stopMessengerPolling();const refresh=()=>{if(!messengerWindow?.classList.contains("open"))return;if(currentTeacherId)loadTeacherInbox();else if(currentInboxStudentId&&currentInboxTeacherId)loadStudentInbox(currentInboxStudentId,currentInboxTeacherId);};refresh();messengerPollTimer=setInterval(refresh,6000);}
 messengerLauncher?.addEventListener("click",()=>{messengerWindow.classList.toggle("open");if(messengerWindow.classList.contains("open"))startMessengerPolling();else stopMessengerPolling();});
+const chatHubLauncher=document.getElementById("chatHubLauncher"),chatHub=document.getElementById("chatHub");
+chatHubLauncher?.addEventListener("click",()=>chatHub?.classList.toggle("open"));
+document.addEventListener("click",ev=>{if(chatHub&&!chatHub.contains(ev.target)&&ev.target!==chatHubLauncher&&!chatHubLauncher?.contains(ev.target))chatHub.classList.remove("open");});
+document.getElementById("chatHubTeacher")?.addEventListener("click",()=>{
+  chatHub?.classList.remove("open");aiChat?.classList.remove("open");
+  messengerWindow?.classList.add("open");startMessengerPolling();
+});
+document.getElementById("chatHubAi")?.addEventListener("click",()=>{
+  chatHub?.classList.remove("open");messengerWindow?.classList.remove("open");stopMessengerPolling();openAiChat();
+});
 document.getElementById("messengerClose")?.addEventListener("click",()=>{messengerWindow.classList.remove("open");stopMessengerPolling();});
 
 
@@ -3134,8 +3191,10 @@ return;
 
 loginSection.classList.add("hidden");
 homeSection.classList.remove("hidden");
-if(aiLauncher)aiLauncher.style.display="inline-flex";
-if(messengerLauncher){messengerLauncher.style.display="inline-flex";document.getElementById("messengerLauncherText").textContent=data.role==="teacher"?"Tin nhắn học sinh":"Nhắn cô";}
+if(aiLauncher)aiLauncher.style.display="none";
+const chatHubLauncher=document.getElementById("chatHubLauncher");if(chatHubLauncher)chatHubLauncher.style.display="none";
+const chatHubLauncher=document.getElementById("chatHubLauncher");if(chatHubLauncher)chatHubLauncher.style.display="inline-flex";
+if(messengerLauncher)messengerLauncher.style.display="none";
 document.getElementById("messengerHeading").textContent=data.role==="teacher"?"Tin nhắn học sinh":"Trò chuyện với cô";
 document.getElementById("messengerSubheading").textContent=data.role==="teacher"?"Trao đổi riêng với từng học sinh":"Cô sẽ phản hồi tại đây";
 document.getElementById("messengerTeacherPanel").classList.toggle("hidden",data.role!=="teacher");
