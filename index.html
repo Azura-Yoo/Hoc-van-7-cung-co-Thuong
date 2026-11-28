@@ -5037,5 +5037,25 @@ checkSession();
 
 
 <script src="./stem-features.js"></script>
+<script>
+/* FIX: cac muc on tap phai dong mac dinh khi tai lai trang */
+(function(){
+  function closeRevisionDetails(){
+    var panel=document.getElementById("revisionPanel");
+    if(!panel)return;
+    panel.querySelectorAll("details[open]").forEach(function(item){
+      item.open=false;
+      item.removeAttribute("open");
+    });
+  }
+  if(document.readyState==="loading"){
+    document.addEventListener("DOMContentLoaded",closeRevisionDetails,{once:true});
+  }else{
+    closeRevisionDetails();
+  }
+  window.addEventListener("pageshow",closeRevisionDetails);
+  window.addEventListener("load",function(){setTimeout(closeRevisionDetails,0);},{once:true});
+})();
+</script>
 </body>
 </html>
