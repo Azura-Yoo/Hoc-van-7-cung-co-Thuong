@@ -255,24 +255,27 @@ button.logout,.logout{background:#eee4d7;color:var(--vh-brown)}
 .ai-status{padding:0 14px 9px;color:#927d69;font-size:11px;background:#fffdf9}
 @media(max-width:600px){#aiLauncher{right:14px;bottom:14px}#aiChat{right:10px;bottom:76px;width:calc(100vw - 20px);height:min(600px,calc(100vh - 95px))}#homeSection{padding:18px}}
 
-/* THANH DIEU HUONG NHANH TRANG GIAO VIEN */
+/* HAI THANH DIEU HUONG GIAO VIEN: TAI KHOAN O TREN, MENU O DUOI */
+.home-topbar{
+  position:sticky!important;top:8px!important;z-index:10050!important;
+  isolation:isolate;background:rgba(255,250,243,.99)!important;
+  box-shadow:0 8px 24px rgba(56,39,31,.14)!important;
+  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+}
 #teacherQuickNav{
-  position:sticky;top:8px;z-index:100;
-  display:flex;gap:8px;align-items:center;
-  width:100%;padding:10px;margin:0 0 8px;
-  overflow-x:auto;white-space:nowrap;
-  background:rgba(255,253,249,.96);
-  border:1px solid var(--vh-line);border-radius:15px;
-  box-shadow:0 8px 22px rgba(56,39,31,.08);
-  backdrop-filter:blur(10px);
+  position:sticky!important;top:82px!important;z-index:10040!important;
+  display:flex;gap:8px;align-items:center;width:100%;padding:10px;
+  margin:0 0 8px;overflow-x:auto;white-space:nowrap;
+  background:rgba(255,253,249,.98);border:1px solid var(--vh-line);
+  border-radius:15px;box-shadow:0 8px 22px rgba(56,39,31,.10);
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
   scrollbar-width:thin;
 }
 #teacherQuickNav a{
   flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;
-  padding:10px 14px;border-radius:10px;
-  background:#f6f0e5;color:#68452f;text-decoration:none;
-  font-size:13px;font-weight:700;border:1px solid #e9ddca;
-  transition:background .15s ease,transform .15s ease;
+  padding:10px 14px;border-radius:10px;background:#f6f0e5;
+  color:#68452f;text-decoration:none;font-size:13px;font-weight:700;
+  border:1px solid #e9ddca;transition:background .15s ease,transform .15s ease;
 }
 #teacherQuickNav a:hover{background:#eadcc9;transform:translateY(-1px)}
 #teacherPanel [id="teacherStudentsTop"],
@@ -280,10 +283,18 @@ button.logout,.logout{background:#eee4d7;color:var(--vh-brown)}
 #teacherPanel #teacherCreateAssignment,
 #teacherPanel #teacherDeadlines,
 #teacherPanel #teacherSubmissions,
-#revisionPanel{scroll-margin-top:90px}
+#revisionPanel{scroll-margin-top:166px}
 @media(max-width:650px){
-  #teacherQuickNav{top:4px;padding:7px;gap:6px}
+  .home-topbar{top:4px!important;gap:8px!important;padding:10px 11px!important}
+  .home-topbar #logoutButton{min-width:104px!important;padding:9px 12px!important}
+  #teacherQuickNav{top:72px!important;padding:7px;gap:6px}
   #teacherQuickNav a{padding:9px 11px;font-size:12px}
+  #teacherPanel [id="teacherStudentsTop"],
+  #teacherPanel #progressDashboard,
+  #teacherPanel #teacherCreateAssignment,
+  #teacherPanel #teacherDeadlines,
+  #teacherPanel #teacherSubmissions,
+  #revisionPanel{scroll-margin-top:145px}
 }
 
 /* Giao diện gọn cho khu vực quản lý học sinh */
