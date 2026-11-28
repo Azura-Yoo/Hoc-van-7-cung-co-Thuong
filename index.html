@@ -432,8 +432,15 @@ p,li,label,summary,a,small,strong,em,span,div{
 </section>
 
 <section id="homeSection" class="hidden">
-<div class="home-topbar" style="display:flex;justify-content:flex-end;align-items:center;margin:0 0 14px;">
-  <button type="button" class="logout" id="logoutButton" style="width:auto;min-width:120px;padding:10px 18px;">Đăng xuất</button>
+<div class="home-topbar" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 18px;padding:12px 14px;background:#fffaf3;border:1px solid #e8dccb;border-radius:16px;">
+  <div id="signedInIdentity" style="display:flex;align-items:center;gap:10px;min-width:0;">
+    <div aria-hidden="true" style="width:38px;height:38px;flex:0 0 38px;border-radius:50%;display:grid;place-items:center;background:#eee2d1;color:#68452f;font-size:18px;">👤</div>
+    <div style="min-width:0;text-align:left;">
+      <div id="signedInName" style="font-weight:800;color:#38271f;font-size:14px;overflow-wrap:anywhere;">Tài khoản</div>
+      <div id="signedInRole" style="font-size:11px;color:#8a7058;">Vai trò</div>
+    </div>
+  </div>
+  <button type="button" class="logout" id="logoutButton" style="width:auto;min-width:120px;padding:10px 18px;flex:0 0 auto;">Đăng xuất</button>
 </div>
 <div class="book">🌿</div>
 <h1>Chào mừng em!</h1>
@@ -2894,10 +2901,17 @@ loginSection.classList.add("hidden");
 homeSection.classList.remove("hidden");
 if(aiLauncher)aiLauncher.style.display="inline-flex";
 
-document.getElementById("userName").textContent=data.full_name||user.email;
-document.getElementById("userRole").textContent=data.role==="teacher"?"Tài khoản giáo viên":"Tài khoản học sinh";
-document.querySelector("#homeSection h1").textContent=data.role==="teacher"?"Chào mừng thầy/cô!":"Chào mừng em!";
-document.getElementById("dashboardMessage").textContent=data.role==="teacher"?"Chào thầy/cô "+(data.full_name||"")+". Chúc thầy/cô có những giờ học thật vui.":"Chào em! Cùng hoàn thành tốt những bài tập cô giao nhé.";
+const displayName=(data.full_name||user.email||"Người dùng").trim();
+const identityRole=data.is_platform_admin===true?"Quản trị viên":data.role==="teacher"?"Giáo viên":"Học sinh";
+const identityDetail=data.role==="student"?(data.class_name?identityRole+" • Lớp "+data.class_name:identityRole):identityRole;
+const signedName=document.getElementById("signedInName");
+const signedRole=document.getElementById("signedInRole");
+if(signedName)signedName.textContent=displayName;
+if(signedRole)signedRole.textContent=identityDetail;
+document.getElementById("userName").textContent=displayName;
+document.getElementById("userRole").textContent=identityDetail;
+document.querySelector("#homeSection h1").textContent=data.is_platform_admin===true?"Không gian quản trị":data.role==="teacher"?"Không gian giáo viên":"Không gian học sinh";
+document.getElementById("dashboardMessage").textContent=data.is_platform_admin===true?"Xin chào quản trị viên "+displayName+". Đây là khu vực quản lý hệ thống.":data.role==="teacher"?"Xin chào thầy/cô "+displayName+". Chúc thầy/cô có những giờ học thật vui.":"Xin chào "+displayName+"! "+(data.class_name?"Em đang học tại lớp "+data.class_name+". ":"")+"Cùng hoàn thành tốt những bài tập cô giao nhé.";
 const aiGreeting=document.querySelector("#aiMessages .ai-msg.bot");
 if(aiGreeting)aiGreeting.textContent=data.role==="teacher"?"Chào thầy/cô! 🌿 Thầy/cô cần hỗ trợ soạn bài, xây dựng câu hỏi hay hướng dẫn học sinh phần kiến thức nào?":"Chào em! 🌿 Em đang vướng ở phần kiến thức hay bài tập nào? Hãy gửi câu hỏi, cô trợ lí sẽ cùng em tháo gỡ nhé.";
 document.getElementById("aiInput").placeholder=data.role==="teacher"?"Nhập câu hỏi của thầy/cô...":"Nhập câu hỏi của em...";
