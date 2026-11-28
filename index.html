@@ -2928,7 +2928,8 @@ function renderInboxMessage(container,msg,currentUserId,teacherName){
   node.className="inbox-message "+(msg.sender_id===currentUserId?"mine":"theirs");
   const meta=document.createElement("div");meta.className="meta";
   const isGrade=msg.message_type==="grade_feedback";
-  meta.textContent=(isGrade?"📊 Kết quả chấm bài · ":msg.sender_id===currentUserId?"Bạn đã gửi · ":"Tin nhắn mới · ")+new Date(msg.created_at).toLocaleString("vi-VN");
+  const isAnswer=msg.message_type==="answer_published";
+  meta.textContent=(isGrade?"📊 Kết quả chấm bài · ":isAnswer?"📘 Đáp án mới · ":msg.sender_id===currentUserId?"Bạn đã gửi · ":"Tin nhắn mới · ")+new Date(msg.created_at).toLocaleString("vi-VN");
   const subject=document.createElement("strong");subject.textContent=msg.subject|| (isGrade?"Kết quả bài tập":"Trao đổi");
   const body=document.createElement("div");body.className="body";body.textContent=msg.body||"";
   node.append(meta,subject,body);container.appendChild(node);
