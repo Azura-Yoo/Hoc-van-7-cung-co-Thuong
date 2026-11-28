@@ -642,7 +642,6 @@ p,li,label,summary,a,small,strong,em,span,div{
     <div id="submissionList"></div>
   </div>
 
-</div>
 
 
 <section id="teacherInbox" class="submission-section" style="margin-top:20px;">
@@ -659,6 +658,8 @@ p,li,label,summary,a,small,strong,em,span,div{
   </div>
   <div id="teacherInboxThreads"></div>
 </section>
+
+</div>
 
 <div id="studentPanel" class="hidden">
 <nav class="student-quick-nav" aria-label="Mục lục học sinh">
@@ -2950,6 +2951,17 @@ async function loadTeacherInbox(){
     const o=document.createElement("option");o.value=st.id;o.textContent=(st.class_name||"Chưa xếp lớp")+" · "+(st.full_name||"Học sinh");select.appendChild(o);
   });
   if(students.some(st=>st.id===keep))select.value=keep;
+  const composer=document.getElementById("teacherInboxForm");
+  composer.onsubmit=async ev=>{
+    ev.preventDefault();
+    const studentId=select.value,input=document.getElementById("teacherInboxText"),button=composer.querySelector("button[type=submit]");
+    if(!studentId){note.textContent="Cô hãy chọn học sinh trước khi gửi tin nhắn.";return;}
+    if(!input.value.trim())return;
+    button.disabled=true;
+    const {error}=await supabaseClient.from("student_inbox_messages").insert({teacher_id:currentTeacherId,student_id:studentId,sender_id:currentTeacherId,recipient_id:studentId,message_type:"message",subject:"Trao đổi từ cô",body:input.value.trim()});
+    if(error){note.textContent="Chưa gửi được tin nhắn: "+error.message;button.disabled=false;return;}
+    input.value="";button.disabled=false;await loadTeacherInbox();
+  };
   const unread=messages.filter(m=>m.recipient_id===currentTeacherId&&!m.read_at).map(m=>m.id);
   if(unread.length)await supabaseClient.from("student_inbox_messages").update({read_at:new Date().toISOString()}).in("id",unread);
   const grouped=new Map();
