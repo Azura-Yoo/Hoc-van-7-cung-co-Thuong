@@ -500,6 +500,38 @@ p,li,label,summary,a,small,strong,em,span,div{
  #chatHubLauncher{right:12px;bottom:14px;padding:12px 17px}
  #chatHub{right:12px;bottom:72px}
 }
+
+/* LUMI CHAT EXPERIENCE */
+#aiChat{width:min(420px,calc(100vw - 28px));height:min(650px,calc(100vh - 110px));border:1px solid #e8d9c4;border-radius:25px;background:#fffdf8;box-shadow:0 24px 75px rgba(56,39,31,.24)}
+.lumi-head{min-height:88px;padding:15px 17px;background:radial-gradient(circle at 12% 0%,rgba(255,255,255,.22),transparent 35%),linear-gradient(135deg,#8d6a4d,#68452f 55%,#38271f);color:#fff;display:flex;align-items:center;justify-content:space-between}
+.lumi-brand{display:flex;align-items:center;gap:12px;min-width:0}
+.lumi-avatar{width:48px;height:48px;flex:none;display:grid;place-items:center;border-radius:17px;background:linear-gradient(145deg,#fff8e9,#ead8bd);color:#9a7046;font-size:26px;border:2px solid rgba(255,255,255,.62);box-shadow:0 4px 14px rgba(35,22,12,.18);position:relative}
+.lumi-avatar:after{content:"";position:absolute;width:9px;height:9px;right:-2px;bottom:0;border:2px solid #68452f;border-radius:50%;background:#bce3ae}
+.lumi-title strong{display:block;font-size:19px;letter-spacing:.3px}
+.lumi-title small{display:flex;align-items:center;gap:6px;color:#f4e8d8;font-size:11px;margin-top:4px}
+.lumi-title small i{width:6px;height:6px;border-radius:50%;background:#bce3ae;display:inline-block}
+.ai-close{width:34px;height:34px;display:grid;place-items:center;border-radius:50%;font-size:22px;padding:0;background:rgba(255,255,255,.16);color:#fff}
+.ai-close:hover{background:rgba(255,255,255,.27)}
+.lumi-intro{margin:12px 13px 9px;padding:14px 15px;border:1px solid #eee2d0;border-radius:17px;background:linear-gradient(135deg,#fffaf1,#f7efe2);color:#6d5846;font-size:12px;line-height:1.65}
+.lumi-welcome{font-size:14px;font-weight:800;color:#68452f}
+.ai-suggestions{padding:2px 14px 12px;gap:7px}
+.ai-suggestions button{border-radius:18px;padding:8px 11px;background:#fff;border:1px solid #e7d8c3;color:#765538;font-size:11px;box-shadow:0 2px 5px rgba(104,69,47,.04)}
+.ai-suggestions button:hover{background:#f5ead9;border-color:#cdb18e}
+.ai-messages{padding:15px;background:radial-gradient(circle at 100% 0%,rgba(233,221,202,.25),transparent 32%),#fbf7f0;gap:12px}
+.ai-msg{font-size:13px;line-height:1.7;padding:11px 14px;border-radius:17px;box-shadow:0 2px 7px rgba(56,39,31,.045)}
+.ai-msg.bot{background:#fff;border:1px solid #eee3d5;color:#4e3b2e;border-bottom-left-radius:6px}
+.ai-msg.user{background:linear-gradient(135deg,#806047,#68452f);color:#fff;border-bottom-right-radius:6px}
+.ai-status{padding:8px 14px 4px;background:#fffdf9;color:#947d65;font-size:10px}
+.ai-compose{padding:10px 12px 13px;border-top:1px solid #eee3d5;align-items:flex-end;gap:8px}
+.ai-compose textarea{border:1px solid #e6d9c8;border-radius:16px;background:#fff;padding:12px 14px;min-height:46px;color:#49382b}
+.ai-compose textarea:focus{border-color:#b99a75;box-shadow:0 0 0 3px rgba(185,154,117,.13)}
+.ai-compose button{min-width:48px;width:48px;height:46px;border-radius:15px;padding:0;background:#68452f;font-size:0;box-shadow:0 3px 8px rgba(104,69,47,.2)}
+.ai-compose button:after{content:"➤";font-size:19px}
+.ai-compose button:hover{background:#503421}
+#chatHubAi>span:first-child{background:#f5ead9;color:#8a6544}
+#chatHubAi strong{color:#68452f}
+@media(max-width:600px){#aiChat{right:10px;bottom:76px;width:calc(100vw - 20px);height:min(650px,calc(100dvh - 90px));border-radius:22px}.lumi-head{min-height:80px}}
+
 </style>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet"><style id="vanhocso-unified-font">:root{--vh-font-family:"Quicksand",Arial,sans-serif}html,body,body *{font-family:var(--vh-font-family)!important;font-synthesis:none}html{-webkit-text-size-adjust:100%;text-size-adjust:100%}body{line-height:1.6;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}h1,h2,h3,h4,h5,h6{font-family:var(--vh-font-family)!important;line-height:1.35}button,input,select,textarea{font-family:var(--vh-font-family)!important}</style>
@@ -2813,7 +2845,7 @@ p,li,label,summary,a,small,strong,em,span,div{
 <button id="messengerLauncher" type="button" aria-label="Mở trò chuyện">💬 <span id="messengerLauncherText">Nhắn cô</span></button>
 <div id="chatHub" aria-label="Chọn cách trò chuyện">
   <button type="button" id="chatHubTeacher" class="chat-hub-option"><span>💬</span><span><strong>Trò chuyện với cô</strong><small>Nhắn tin riêng với giáo viên</small></span></button>
-  <button type="button" id="chatHubAi" class="chat-hub-option"><span>🌿</span><span><strong>Tiểu Ái</strong><small>Người bạn đồng hành học Ngữ văn</small></span></button>
+  <button type="button" id="chatHubAi" class="chat-hub-option"><span>🌿</span><span><strong>Lumi</strong><small>Người bạn đồng hành học Ngữ văn</small></span></button>
 </div>
 <button type="button" id="chatHubLauncher" aria-label="Mở các lựa chọn trò chuyện">💬 <span>Trò chuyện</span></button>
 <section id="messengerWindow" aria-label="Trò chuyện">
@@ -2831,20 +2863,21 @@ p,li,label,summary,a,small,strong,em,span,div{
 </main>
 
 <div id="aiChat" aria-label="Trợ lí AI Ngữ văn">
-  <div class="ai-head">
-    <div><strong>Tiểu Ái</strong><small>Người bạn đồng hành học Ngữ văn</small></div>
+  <div class="ai-head lumi-head">
+    <div class="lumi-brand"><div class="lumi-avatar" aria-hidden="true"><span>✦</span></div>
+      <div class="lumi-title"><strong>Lumi</strong><small><i></i> Người bạn đồng hành học Ngữ văn</small></div></div>
     <button class="ai-close" id="aiClose" type="button" aria-label="Đóng">×</button>
   </div>
-  <div class="ai-intro">Em có thể hỏi kiến thức, nhờ gợi ý đọc hiểu, tìm ý hoặc góp ý bài viết. Trợ lí sẽ hướng dẫn từng bước để em tự hoàn thành bài.</div>
+  <div class="ai-intro"><span class="lumi-welcome">Xin chào, mình là Lumi! ✨</span><br>Hôm nay em muốn khám phá điều gì trong thế giới Ngữ văn? Mình có thể cùng em tìm hiểu kiến thức, luyện đọc hiểu và viết tốt hơn từng ngày.</div>
   <div class="ai-suggestions">
     <button type="button" data-prompt="Hướng dẫn em cách tìm ý cho một đoạn văn biểu cảm.">Tìm ý viết văn</button>
     <button type="button" data-prompt="Giải thích cho em cách nhận biết và nêu tác dụng của biện pháp tu từ.">Tiếng Việt</button>
     <button type="button" data-prompt="Hướng dẫn em các bước đọc hiểu một văn bản truyện.">Đọc hiểu truyện</button>
   </div>
   <div class="ai-messages" id="aiMessages" aria-live="polite">
-    <div class="ai-msg bot">Chào em! 🌿 Em đang vướng ở phần kiến thức hay bài tập nào? Hãy gửi câu hỏi, Tiểu Ái sẽ cùng em tháo gỡ nhé.</div>
+    <div class="ai-msg bot">Chào em! Mình là Lumi 🌷 Em cứ thoải mái chia sẻ điều đang thắc mắc nhé. Chúng mình sẽ cùng tìm lời giải từng bước!</div>
   </div>
-  <div class="ai-status" id="aiStatus">Tiểu Ái gợi ý và đồng hành, không làm bài thay em.</div>
+  <div class="ai-status" id="aiStatus">Lumi gợi ý và đồng hành, không làm bài thay em.</div>
   <form class="ai-compose" id="aiForm">
     <textarea id="aiInput" rows="1" maxlength="3000" placeholder="Nhập câu hỏi của em..." required></textarea>
     <button type="submit" id="aiSend">Gửi</button>
@@ -5117,20 +5150,20 @@ aiForm.addEventListener("submit",async(event)=>{
  addAiMessage(question,"user");
  aiInput.value="";
  aiSend.disabled=true;aiSend.textContent="...";
- aiStatus.textContent="Tiểu Ái đang suy nghĩ...";
+ aiStatus.textContent="Lumi đang suy nghĩ...";
  const transcript=aiHistory.slice(-6).map(m=>(m.role==="user"?"Học sinh: ":"Trợ lí: ")+m.content).join("\n");
  const prompt=(transcript?transcript+"\n":"")+"Câu hỏi hiện tại: "+question;
  try{
   const {data,error}=await supabaseClient.functions.invoke("learning-api",{body:{action:"study_assistant",prompt}});
   if(error)throw error;
-  if(!data?.success)throw new Error(data?.error||"Tiểu Ái chưa thể trả lời lúc này.");
-  const answer=String(data.answer||"Tiểu Ái chưa tạo được câu trả lời.");
+  if(!data?.success)throw new Error(data?.error||"Lumi chưa thể trả lời lúc này.");
+  const answer=String(data.answer||"Lumi chưa tạo được câu trả lời.");
   addAiMessage(answer,"bot");
   aiHistory.push({role:"user",content:question},{role:"assistant",content:answer});
   aiHistory=aiHistory.slice(-12);
-  aiStatus.textContent="Tiểu Ái đưa ra gợi ý. Em hãy suy nghĩ và tự hoàn thiện bài nhé.";
+  aiStatus.textContent="Lumi đưa ra gợi ý. Em hãy suy nghĩ và tự hoàn thiện bài nhé.";
  }catch(err){
-  addAiMessage("Tiểu Ái hiện chưa kết nối được: "+(err.message||"Lỗi kết nối")+". Em thử lại sau nhé.","bot");
+  addAiMessage("Lumi hiện chưa kết nối được: "+(err.message||"Lỗi kết nối")+". Em thử lại sau nhé.","bot");
   aiStatus.textContent="Kiểm tra cấu hình AI trên máy chủ nếu lỗi tiếp tục.";
  }finally{aiSend.disabled=false;aiSend.textContent="Gửi";aiInput.focus();}
 });
