@@ -3028,6 +3028,7 @@ messengerLauncher?.addEventListener("click",()=>{messengerWindow.classList.toggl
 document.getElementById("messengerClose")?.addEventListener("click",()=>{messengerWindow.classList.remove("open");stopMessengerPolling();});
 
 
+let studentDeadlineRefreshTimer=null,teacherSubmissionRefreshTimer=null;
 async function showUser(user){
 if(!supabaseClient||!user)return;
 
@@ -3068,6 +3069,7 @@ teacherPanel.classList.toggle("hidden",data.role!=="teacher");
 studentPanel.classList.toggle("hidden",data.role!=="student");
 
 if(data.role==="teacher"){
+if(teacherSubmissionRefreshTimer)clearInterval(teacherSubmissionRefreshTimer);
 currentTeacherId=user.id;currentInboxStudentId=null;currentInboxTeacherId=user.id;
 document.getElementById("adminClassManager").classList.toggle("hidden",data.is_platform_admin!==true);
 if(data.is_platform_admin===true)await loadAdminTeacherClassManager();
@@ -3080,13 +3082,16 @@ try{
 await loadStudents();
 await loadProgressDashboard();
 await loadSubmissions();
+teacherSubmissionRefreshTimer=setInterval(()=>{if(!document.getElementById("teacherPanel")?.classList.contains("hidden"))loadSubmissions();},30000);
 await loadTeacherAssignmentDeadlines();
 await loadTeacherInbox();
 }
 
 if(data.role==="student"){
 currentTeacherId=null;currentInboxStudentId=user.id;currentInboxTeacherId=data.teacher_id||null;
+if(studentDeadlineRefreshTimer)clearInterval(studentDeadlineRefreshTimer);
 await loadAssignments(data.class_name);
+studentDeadlineRefreshTimer=setInterval(()=>{if(!document.getElementById("studentPanel")?.classList.contains("hidden"))loadAssignments(data.class_name);},60000);
 await loadStudentInbox(user.id,data.teacher_id);
 }
 if(window.initStemFeatures) await window.initStemFeatures(data);
@@ -3122,6 +3127,9 @@ await showUser(data.user);
 });
 
 document.getElementById("logoutButton").addEventListener("click",async()=>{
+if(studentDeadlineRefreshTimer){clearInterval(studentDeadlineRefreshTimer);studentDeadlineRefreshTimer=null;}
+if(teacherSubmissionRefreshTimer){clearInterval(teacherSubmissionRefreshTimer);teacherSubmissionRefreshTimer=null;}
+document.getElementById("studentDeadlineBell")?.remove();
 if(supabaseClient)await supabaseClient.auth.signOut();
 homeSection.classList.add("hidden");
 loginSection.classList.remove("hidden");
@@ -4219,7 +4227,7 @@ if(!list||!message||!supabaseClient)return;
 list.innerHTML="";
 message.textContent="Đang tải bài nộp của học sinh...";
 
-const r=await supabaseClient.from("submissions").select("id, assignment_id, student_id, attempt, answer, image_paths, feedback, score, submitted_at").order("submitted_at",{ascending:false});
+const r=await supabaseClient.from("submissions").select("id, assignment_id, student_id, attempt, answer, image_paths, feedback, score, submitted_at, ai_status, ai_suggested_score, ai_feedback, ai_result, ai_graded_at").order("submitted_at",{ascending:false});
 
 if(r.error){
 message.textContent="Không tải được bài nộp: "+r.error.message;
@@ -4255,6 +4263,22 @@ const students=sr.data||[];
 
 const assignmentMap=new Map(assignments.map(x=>[x.id,x]));
 const studentMap=new Map(students.map(x=>[x.id,x]));
+// Tự chấm tự động, lưu đề xuất riêng, không ghi đè điểm chính thức.
+for(const sub of submissions){
+  if(sub.ai_status==="completed"||sub.ai_status==="processing")continue;
+  await supabaseClient.from("submissions").update({ai_status:"processing"}).eq("id",sub.id);
+  try{
+    const {data:aiData,error:aiError}=await supabaseClient.functions.invoke("learning-api",{body:{action:"grade_submission",assignment_id:sub.assignment_id,submission_id:sub.id}});
+    if(aiError)throw aiError;
+    if(!aiData||!aiData.success)throw new Error(aiData?.error||"AI chưa trả kết quả.");
+    const aiResult={suggested_score:aiData.suggested_score,needs_teacher_review:!!aiData.needs_teacher_review,review_reason:aiData.review_reason||"",criteria:aiData.criteria||[],strengths:aiData.strengths||[],improvements:aiData.improvements||[],teacher_feedback:aiData.teacher_feedback||""};
+    const {error:saveAiError}=await supabaseClient.from("submissions").update({ai_status:"completed",ai_suggested_score:aiData.suggested_score,ai_feedback:aiData.teacher_feedback||null,ai_result:aiResult,ai_graded_at:new Date().toISOString()}).eq("id",sub.id);
+    if(saveAiError)throw saveAiError;
+    Object.assign(sub,{ai_status:"completed",ai_suggested_score:aiData.suggested_score,ai_feedback:aiData.teacher_feedback||null,ai_result:aiResult,ai_graded_at:new Date().toISOString()});
+  }catch(aiError){
+    await supabaseClient.from("submissions").update({ai_status:"failed"}).eq("id",sub.id);sub.ai_status="failed";console.warn("AI chấm tự động chưa thành công:",sub.id,aiError);
+  }
+}
 
 const keepStudent=filterStudent.value;
 const keepAssignment=filterAssignment.value;
@@ -4520,33 +4544,19 @@ saveButton.disabled=false;
 saveButton.textContent="Lưu điểm và nhận xét";
 });
 
-const aiGradeButton=document.createElement("button");
-aiGradeButton.type="button";
-aiGradeButton.textContent="AI chấm thử";
-aiGradeButton.style.cssText="background:#725b8d;margin:10px 8px 8px 0;";
 const aiPanel=document.createElement("div");
-aiPanel.style.cssText="display:none;margin:10px 0;padding:14px;background:#f7f3fb;border:1px solid #e4d9ef;border-radius:10px;white-space:normal;";
-aiGradeButton.addEventListener("click",async()=>{
-  aiGradeButton.disabled=true; aiGradeButton.textContent="AI đang đọc bài...";
-  aiPanel.style.display="block"; aiPanel.textContent="Đang đối chiếu bài làm với đáp án và hướng dẫn chấm của cô...";
-  try{
-    const {data,error}=await supabaseClient.functions.invoke("learning-api",{body:{action:"grade_submission",assignment_id:sub.assignment_id,submission_id:sub.id}});
-    if(error)throw error;
-    if(!data||!data.success)throw new Error(data&&data.error||"AI chưa chấm được bài này.");
-    aiPanel.innerHTML="";
-    const heading=document.createElement("strong"); heading.textContent="Kết quả AI đề xuất: "+data.suggested_score+"/10"; aiPanel.appendChild(heading);
-    if(data.needs_teacher_review){const warn=document.createElement("p");warn.textContent="Cần cô xem lại: "+(data.review_reason||"Có nội dung chưa rõ.");warn.style.color="#9a5b21";aiPanel.appendChild(warn);}
-    (data.criteria||[]).forEach(c=>{const p=document.createElement("p");p.textContent=(c.name||"Tiêu chí")+": "+c.score+"/"+c.max_score+" – "+(c.comment||"");aiPanel.appendChild(p);});
-    if((data.strengths||[]).length){const p=document.createElement("p");p.textContent="Ưu điểm: "+data.strengths.join("; ");aiPanel.appendChild(p);}
-    if((data.improvements||[]).length){const p=document.createElement("p");p.textContent="Cần cải thiện: "+data.improvements.join("; ");aiPanel.appendChild(p);}
-    const fb=document.createElement("p");fb.textContent="Nhận xét gợi ý: "+(data.teacher_feedback||"");aiPanel.appendChild(fb);
-    const use=document.createElement("button");use.type="button";use.textContent="Dùng đề xuất (chưa lưu)";
-    use.addEventListener("click",()=>{scoreInput.value=data.suggested_score;feedbackInput.value=data.teacher_feedback||"";result.textContent="Đã đưa đề xuất vào ô điểm và nhận xét. Cô kiểm tra, chỉnh sửa rồi nhấn “Lưu điểm và nhận xét”.";});
-    aiPanel.appendChild(use);
-  }catch(err){aiPanel.textContent="Chưa chấm được: "+(err.message||"Lỗi kết nối");}
-  finally{aiGradeButton.disabled=false;aiGradeButton.textContent="AI chấm thử";}
-});
-attemptDetails.append(aiGradeButton,aiPanel);
+aiPanel.style.cssText="margin:10px 0;padding:13px;background:#f7f3fb;border:1px solid #e4d9ef;border-radius:10px;white-space:normal;";
+if(sub.ai_status==="completed"&&sub.ai_result){
+  const ai=sub.ai_result;const heading=document.createElement("strong");heading.textContent="AI đã chấm tự động: "+sub.ai_suggested_score+"/10";aiPanel.appendChild(heading);
+  if(ai.needs_teacher_review){const warn=document.createElement("p");warn.textContent="Cần cô xem kỹ: "+(ai.review_reason||"Có nội dung cần đối chiếu.");warn.style.color="#9a5b21";aiPanel.appendChild(warn);}
+  (ai.criteria||[]).forEach(c=>{const p=document.createElement("p");p.textContent=(c.name||"Tiêu chí")+": "+c.score+"/"+c.max_score+" • "+(c.comment||"");aiPanel.appendChild(p);});
+  if((ai.strengths||[]).length){const p=document.createElement("p");p.textContent="Ưu điểm: "+ai.strengths.join("; ");aiPanel.appendChild(p);}
+  if((ai.improvements||[]).length){const p=document.createElement("p");p.textContent="Cần cải thiện: "+ai.improvements.join("; ");aiPanel.appendChild(p);}
+  const fb=document.createElement("p");fb.textContent="Nhận xét AI: "+(sub.ai_feedback||"");aiPanel.appendChild(fb);
+  if(sub.score===null||sub.score===undefined){scoreInput.value=sub.ai_suggested_score??"";feedbackInput.value=sub.ai_feedback||"";}
+}else if(sub.ai_status==="failed"){aiPanel.textContent="AI chưa chấm được lượt nộp này. Hệ thống sẽ tự thử lại khi cô làm mới danh sách.";}
+else{aiPanel.textContent="AI đang chờ chấm tự động...";}
+attemptDetails.appendChild(aiPanel);
 attemptDetails.append(scoreLabel,scoreInput,feedbackLabel,feedbackInput,saveButton,result);
 studentDetails.appendChild(attemptDetails);
 });
@@ -4563,6 +4573,33 @@ list.appendChild(classDetails);
 
 document.getElementById("filterAssignment").addEventListener("change",loadSubmissions);
 
+function renderStudentDeadlineBell(assignments,submissions){
+  let root=document.getElementById("studentDeadlineBell");
+  if(!root){
+    root=document.createElement("div");root.id="studentDeadlineBell";document.body.appendChild(root);
+    const style=document.createElement("style");
+    style.textContent=[
+      "#studentDeadlineBell{position:fixed;right:22px;top:18px;z-index:10030;font-family:inherit}",
+      "#studentDeadlineBell .bell-trigger{position:relative;width:46px;height:46px;border:0;border-radius:50%;background:#68452f;color:white;font-size:21px;box-shadow:0 6px 20px rgba(56,39,31,.22);cursor:pointer}",
+      "#studentDeadlineBell .bell-count{position:absolute;right:-3px;top:-4px;min-width:19px;height:19px;padding:0 5px;border-radius:20px;background:#c43d32;color:white;font-size:11px;line-height:19px;font-weight:800}",
+      "#studentDeadlineBell .bell-pop{display:none;position:absolute;right:0;top:56px;width:min(350px,calc(100vw - 28px));max-height:65vh;overflow:auto;background:#fffdf9;border:1px solid #e9ddca;border-radius:15px;box-shadow:0 16px 48px rgba(56,39,31,.2);padding:14px}",
+      "#studentDeadlineBell.open .bell-pop{display:block}",
+      "#studentDeadlineBell .bell-title{font-weight:800;color:#68452f;margin:0 0 10px}",
+      "#studentDeadlineBell .bell-item{display:block;width:100%;text-align:left;margin:7px 0;padding:10px 11px;border:1px solid #f0d7c9;border-radius:10px;background:#fff7f1;color:#49362b;cursor:pointer}",
+      "#studentDeadlineBell .bell-item strong{display:block;font-size:13px}",
+      "#studentDeadlineBell .bell-item small{display:block;margin-top:4px;color:#9b4a35}",
+      "@media(max-width:650px){#studentDeadlineBell{right:12px;top:12px}}"
+    ].join("");document.head.appendChild(style);
+    root.innerHTML='<button type="button" class="bell-trigger" aria-label="Thông báo bài tập">🔔<span class="bell-count" hidden></span></button><div class="bell-pop"><p class="bell-title">Thông báo bài tập</p><div class="bell-list"></div></div>';
+    root.querySelector(".bell-trigger").addEventListener("click",()=>root.classList.toggle("open"));
+    document.addEventListener("click",ev=>{if(!root.contains(ev.target))root.classList.remove("open");});
+  }
+  const now=Date.now(),windowEnd=now+24*60*60*1000,submitted=new Set((submissions||[]).map(x=>x.assignment_id));
+  const due=(assignments||[]).filter(a=>{if(!a.due_at||submitted.has(a.id))return false;const t=new Date(a.due_at).getTime();return t>now&&t<=windowEnd;}).sort((a,b)=>new Date(a.due_at)-new Date(b.due_at));
+  const count=root.querySelector(".bell-count"),list=root.querySelector(".bell-list");count.hidden=!due.length;count.textContent=due.length>9?"9+":String(due.length);list.replaceChildren();
+  if(!due.length){const empty=document.createElement("p");empty.textContent="Hiện em không có bài tập nào sắp đến hạn trong 24 giờ tới.";empty.style.cssText="font-size:13px;color:#806c59";list.appendChild(empty);}
+  due.forEach(a=>{const item=document.createElement("button");item.type="button";item.className="bell-item";const title=document.createElement("strong");title.textContent="Bạn có bài tập cần hoàn thành: "+(a.title||"Bài tập");const time=document.createElement("small");time.textContent="Hạn nộp: "+new Date(a.due_at).toLocaleString("vi-VN")+". Vui lòng nộp đúng thời gian quy định.";item.append(title,time);item.addEventListener("click",()=>{root.classList.remove("open");document.getElementById("student-assignment-"+a.id)?.scrollIntoView({behavior:"smooth",block:"center"});});list.appendChild(item);});
+}
 async function loadAssignments(className){
 const list=document.getElementById("studentAssignments");
 const message=document.getElementById("studentAssignmentMessage");
@@ -4613,6 +4650,8 @@ message.textContent="Không tải được trạng thái bài nộp: "+submissio
 return;
 }
 
+renderStudentDeadlineBell(data,submissions||[]);
+
 
 const publishedAnswerMap=new Map();
 const answerResult=await supabaseClient.from("assignment_rubrics")
@@ -4633,6 +4672,7 @@ message.textContent=`Lớp ${className} có ${data.length} bài tập. Em hãy l
 data.forEach((assignment,index)=>{
 const card=document.createElement("div");
 card.className="student-assignment-item";
+card.id="student-assignment-"+assignment.id;
 card.style.cssText="background:#fff;border:1px solid #e3ebe5;border-radius:14px;padding:20px;margin:16px 0;";
 
 const title=document.createElement("h3");
