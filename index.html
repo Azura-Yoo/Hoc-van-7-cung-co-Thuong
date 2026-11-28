@@ -419,6 +419,7 @@ p,li,label,summary,a,small,strong,em,span,div{
 .answer-release .status{font-size:13px;color:#6f6257}
 @media(max-width:650px){#teacherInbox .formgrid{grid-template-columns:1fr!important}#teacherInboxForm{display:block!important}#teacherInboxForm button{width:100%}}
 </style>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 </head>
 
 <body>
@@ -516,13 +517,14 @@ p,li,label,summary,a,small,strong,em,span,div{
   <hr>
 
   <h3>Cấp tài khoản hàng loạt</h3>
-  <p>Nhập mỗi học sinh một dòng theo mẫu: Họ tên | Lớp</p>
-  <textarea id="bulkStudentList" rows="8"
-    placeholder="Nguyễn Văn An | 7A"></textarea>
-
-  <button type="button" id="createBulkStudents">
-    Tạo tài khoản hàng loạt
-  </button>
+  <p>Chọn lớp trước, sau đó tải danh sách hoặc dán họ tên học sinh, mỗi em một dòng. Không cần nhập lớp ở từng dòng.</p>
+  <label for="bulkStudentClass">Lớp cần cấp tài khoản</label>
+  <select id="bulkStudentClass" required><option value="">Đang tải lớp được phân quyền...</option></select>
+  <label for="bulkStudentFile">Tải danh sách học sinh (.xlsx, .csv hoặc .txt)</label>
+  <input id="bulkStudentFile" type="file" accept=".xlsx,.xls,.csv,.txt">
+  <textarea id="bulkStudentList" rows="8" placeholder="Nguyễn Văn An&#10;Trần Thị Bích&#10;Lê Minh Châu"></textarea>
+  <p id="bulkStudentPreview" class="sub">Chưa có danh sách học sinh.</p>
+  <button type="button" id="createBulkStudents">Tạo tài khoản cho lớp đã chọn</button>
   <div id="bulkStudentMessage" class="message"></div>
   <div id="bulkStudentResults"></div>
 
@@ -2826,6 +2828,12 @@ async function loadTeacherClasses(teacherId){
     option.textContent=className;
     studentSelect.appendChild(option);
   });
+  const bulkClassSelect=document.getElementById("bulkStudentClass");
+  if(bulkClassSelect){
+    bulkClassSelect.replaceChildren();
+    const placeholder=document.createElement("option");placeholder.value="";placeholder.textContent="Chọn lớp";bulkClassSelect.appendChild(placeholder);
+    availableTeacherClasses.forEach(className=>{const option=document.createElement("option");option.value=className;option.textContent="Lớp "+className;bulkClassSelect.appendChild(option);});
+  }
 
   const assignmentChoices=document.getElementById("assignmentClassChoices");
   assignmentChoices.replaceChildren();
@@ -3228,165 +3236,65 @@ createStudentForm.addEventListener("submit", async (event) => {
   }
 });
 
-const bulkButton = document.getElementById("createBulkStudents");
-
-bulkButton.addEventListener("click", async () => {
-  const input = document.getElementById("bulkStudentList").value.trim();
-  const message = document.getElementById("bulkStudentMessage");
-  let results = document.getElementById("bulkStudentResults");
-
-  if (!message) {
-    alert("Không tìm thấy vùng thông báo cấp tài khoản.");
-    return;
-  }
-
-  if (!results) {
-    results = document.createElement("div");
-    results.id = "bulkStudentResults";
-    message.insertAdjacentElement("afterend", results);
-  }
-
-  message.textContent = "";
-  results.textContent = "";
-
-  if (!input) {
-    message.textContent = "Cô chưa nhập danh sách học sinh.";
-    return;
-  }
-
-  const students = input.split("\n")
-    .map(line => line.trim())
-    .filter(Boolean)
-    .map(line => {
-      const parts = line.split("|").map(x => x.trim());
-      return {
-        full_name: parts[0],
-        class_name: (parts[1] || "").toUpperCase()
-      };
-    });
-
-  const invalidStudents = students.filter(student =>
-    !student.full_name ||
-    !availableTeacherClasses.includes(student.class_name)
-  );
-
-  if (invalidStudents.length > 0) {
-    message.textContent =
-      "Có dòng chưa hợp lệ. Hãy kiểm tra họ tên và mã lớp trong danh sách lớp được cấp cho tài khoản.";
-    return;
-  }
-
-  if (!confirm(
-    `Cô chuẩn bị tạo ${students.length} tài khoản học sinh.\n\n` +
-    "Hệ thống sẽ tự tạo tên đăng nhập và mật khẩu mặc định.\n\n" +
-    "Em xác nhận tiếp tục nhé?"
-  )) {
-    return;
-  }
-
-  bulkButton.disabled = true;
-  bulkButton.textContent = "Đang tạo tài khoản...";
-
-  const accountResults = [];
-  const accountRows = [];
-  let successCount = 0;
-  let failedCount = 0;
-
-  try {
-    for (const student of students) {
-      try {
-        const { data, error } =
-          await supabaseClient.functions.invoke("clever-api", {
-            body: {
-              action: "create_student",
-              full_name: student.full_name,
-              class_name: student.class_name
-            }
-          });
-
-        if (error || !data || !data.success) {
-          failedCount++;
-          accountResults.push(
-            `THẤT BẠI: ${student.full_name} | Lớp ${student.class_name}\n` +
-            `Lý do: ${(data && data.error) || (error && error.message) || "Không rõ lỗi"}`
-          );
-          continue;
-        }
-
-        successCount++;
-
-        accountRows.push([
-          data.full_name,
-          data.class_name,
-          data.username,
-          data.password
-        ]);
-
-        accountResults.push(
-          `HỌC SINH: ${data.full_name}\n` +
-          `LỚP: ${data.class_name}\n` +
-          `TÊN ĐĂNG NHẬP: ${data.username}\n` +
-          `MẬT KHẨU: ${data.password}\n` +
-          `------------------------------`
-        );
-
-      } catch (err) {
-        failedCount++;
-        accountResults.push(
-          `THẤT BẠI: ${student.full_name} | Lớp ${student.class_name}\n` +
-          `Lý do: ${err.message}`
-        );
-      }
+const bulkFileInput=document.getElementById("bulkStudentFile");
+const bulkTextArea=document.getElementById("bulkStudentList");
+const bulkPreview=document.getElementById("bulkStudentPreview");
+const parseStudentNames=text=>{
+  const rows=String(text||"").split(/\r?\n/).map(line=>line.trim()).filter(Boolean);
+  return rows.map(line=>line.split(/[|;,]/)[0].trim().replace(/^["']|["']$/g,""))
+    .filter(name=>name&&!/^(họ\s*tên|họ\s*và\s*tên|tên\s*học\s*sinh|full\s*name|name)$/i.test(name));
+};
+const updateBulkPreview=()=>{
+  const names=parseStudentNames(bulkTextArea.value);
+  bulkPreview.textContent=names.length?("Đã nhận "+names.length+" học sinh. Lớp sẽ được gắn tự động theo lựa chọn phía trên."):"Chưa có danh sách học sinh.";
+};
+bulkTextArea.addEventListener("input",updateBulkPreview);
+bulkFileInput.addEventListener("change",async()=>{
+  const file=bulkFileInput.files?.[0];if(!file)return;
+  bulkPreview.textContent="Đang đọc tệp "+file.name+"...";
+  try{
+    if(/\.(xlsx|xls)$/i.test(file.name)){
+      if(!window.XLSX)throw new Error("Chưa tải được bộ đọc Excel. Cậu có thể lưu tệp thành CSV hoặc TXT rồi tải lại.");
+      const workbook=window.XLSX.read(await file.arrayBuffer(),{type:"array"});
+      const sheet=workbook.Sheets[workbook.SheetNames[0]];
+      const names=window.XLSX.utils.sheet_to_json(sheet,{header:1,raw:false,defval:""}).map(row=>String(row[0]??"").trim()).filter(Boolean);
+      bulkTextArea.value=names.filter(name=>!/^(họ\s*tên|họ\s*và\s*tên|tên\s*học\s*sinh|full\s*name|name)$/i.test(name)).join("\n");
+    }else{
+      bulkTextArea.value=await file.text();
     }
-
-    message.textContent =
-      `Hoàn thành! Thành công: ${successCount} | Thất bại: ${failedCount}.`;
-
-    results.textContent = accountResults.join("\n\n");
-
-    // Tạo file tải danh sách tài khoản
-    if (accountRows.length > 0) {
-      const csvRows = [
-        ["Họ và tên", "Lớp", "Tên đăng nhập", "Mật khẩu"],
-        ...accountRows
-      ];
-
-      const csvContent = "\uFEFF" + csvRows
-        .map(row => row.map(value =>
-          '"' + String(value ?? "").replace(/"/g, '""') + '"'
-        ).join(","))
-        .join("\r\n");
-
-      const blob = new Blob(
-        [csvContent],
-        { type: "text/csv;charset=utf-8;" }
-      );
-
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement("a");
-
-      link.href = url;
-      link.download = "Danh_sach_tai_khoan_hoc_sinh.csv";
-
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
-
-      message.textContent += " Đã tải file danh sách tài khoản.";
-    }
-
-    if (successCount > 0) {
-      await loadStudents();
-    }
-
-  } finally {
-    bulkButton.disabled = false;
-    bulkButton.textContent = "Tạo tài khoản hàng loạt";
-  }
+    updateBulkPreview();
+  }catch(error){bulkPreview.textContent="Không đọc được tệp: "+error.message;}
 });
-
+const bulkButton=document.getElementById("createBulkStudents");
+bulkButton.addEventListener("click",async()=>{
+  const className=(document.getElementById("bulkStudentClass").value||"").trim().toUpperCase();
+  const names=parseStudentNames(bulkTextArea.value);
+  const message=document.getElementById("bulkStudentMessage"),results=document.getElementById("bulkStudentResults");
+  message.textContent="";results.textContent="";
+  if(!className||!availableTeacherClasses.includes(className)){message.textContent="Cô hãy chọn một lớp đã được quản trị viên phân công.";return;}
+  if(!names.length){message.textContent="Cô hãy tải tệp hoặc dán danh sách họ tên học sinh.";return;}
+  if(names.length>300){message.textContent="Mỗi lần chỉ cấp tối đa 300 tài khoản. Cô hãy chia danh sách thành nhiều đợt.";return;}
+  if(!confirm("Cô chuẩn bị tạo "+names.length+" tài khoản cho lớp "+className+".\n\nHệ thống tự tạo tên đăng nhập và mật khẩu cho từng học sinh. Cô xác nhận tiếp tục nhé?"))return;
+  bulkButton.disabled=true;bulkButton.textContent="Đang tạo tài khoản...";
+  try{
+    const {data,error}=await supabaseClient.functions.invoke("clever-api",{body:{action:"create_students_batch",class_name:className,full_names:names}});
+    if(error||!data?.success)throw new Error(data?.error||error?.message||"Không tạo được danh sách tài khoản.");
+    const rows=[["Họ và tên","Lớp","Tên đăng nhập","Mật khẩu"]];
+    (data.results||[]).forEach(item=>{if(item.success)rows.push([item.full_name,item.class_name,item.username,item.password]);});
+    const failed=(data.results||[]).filter(item=>!item.success);
+    message.textContent="Hoàn thành lớp "+className+". Thành công: "+data.success_count+" · Thất bại: "+data.failed_count+".";
+    results.replaceChildren();
+    if(failed.length){const heading=document.createElement("b");heading.textContent="Các trường hợp chưa tạo được:";results.append(heading);failed.forEach(item=>{const p=document.createElement("p");p.textContent=item.full_name+": "+item.error;results.append(p);});}
+    if(rows.length>1){
+      const csv="\uFEFF"+rows.map(row=>row.map(value=>'"'+String(value??"").replace(/"/g,'""')+'"').join(",")).join("\r\n");
+      const url=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8;"}));
+      const link=document.createElement("a");link.href=url;link.download="Tai_khoan_hoc_sinh_"+className+".csv";document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+      message.textContent+=" Đã tải bảng tài khoản thành công.";
+    }
+    if(data.success_count>0)await loadStudents();
+  }catch(error){message.textContent=error.message||"Có lỗi xảy ra khi tạo tài khoản.";}
+  finally{bulkButton.disabled=false;bulkButton.textContent="Tạo tài khoản cho lớp đã chọn";}
+});
 function formatVietnamDateTime(value){
   if(!value) return "";
   const date=value instanceof Date?value:new Date(value);
@@ -3853,6 +3761,12 @@ async function loadStudents() {
     // Chuẩn hóa mã lớp để tránh sai khác do chữ hoa, chữ thường hoặc khoảng trắng.
     data.forEach(student => {
       student.class_name = (student.class_name || "").trim().toUpperCase();
+    });
+    const foldVietnamese=value=>String(value||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/đ/gi,"d").toLocaleLowerCase("vi");
+    const givenName=value=>String(value||"").trim().split(/\s+/).pop()||"";
+    data.sort((a,b)=>{
+      const byGiven=foldVietnamese(givenName(a.full_name)).localeCompare(foldVietnamese(givenName(b.full_name)),"vi",{numeric:true});
+      return byGiven||foldVietnamese(a.full_name).localeCompare(foldVietnamese(b.full_name),"vi",{numeric:true});
     });
 
     const allClasses = [...new Set([
