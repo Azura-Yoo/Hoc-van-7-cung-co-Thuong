@@ -5283,8 +5283,28 @@ if(sub.ai_status==="completed"&&sub.ai_result){
   if((ai.improvements||[]).length){const p=document.createElement("p");p.textContent="Cần cải thiện: "+ai.improvements.join("; ");aiPanel.appendChild(p);}
   const fb=document.createElement("p");fb.textContent="Nhận xét AI: "+(sub.ai_feedback||"");aiPanel.appendChild(fb);
   if(sub.score===null||sub.score===undefined){scoreInput.value=sub.ai_suggested_score??"";feedbackInput.value=sub.ai_feedback||"";}
-}else if(sub.ai_status==="failed"){aiPanel.textContent="AI chưa chấm được lượt nộp này. Hệ thống sẽ tự thử lại khi cô làm mới danh sách.";}
-else{aiPanel.textContent="AI đang chờ chấm tự động...";}
+}else{
+  const aiState=document.createElement("p");
+  aiState.textContent=sub.ai_status==="processing"?"Lượt chấm AI trước đó chưa hoàn tất. Cô có thể yêu cầu chấm lại.":sub.ai_status==="failed"?"AI chưa chấm được lượt nộp này. Cô có thể thử lại khi cần.":"Chưa có gợi ý chấm AI cho lượt nộp này.";
+  const aiButton=document.createElement("button");
+  aiButton.type="button";aiButton.textContent="Nhờ AI gợi ý chấm";aiButton.style.cssText="margin-top:8px;padding:8px 12px;font-size:13px;";
+  aiButton.addEventListener("click",async()=>{
+    aiButton.disabled=true;aiButton.textContent="AI đang phân tích...";aiState.textContent="Đang phân tích bài làm. Điểm chính thức vẫn do cô quyết định.";
+    try{
+      await supabaseClient.from("submissions").update({ai_status:"processing"}).eq("id",sub.id);
+      const {data:aiData,error:aiError}=await supabaseClient.functions.invoke("learning-api",{body:{action:"grade_submission",assignment_id:sub.assignment_id,submission_id:sub.id}});
+      if(aiError)throw aiError;if(!aiData||!aiData.success)throw new Error(aiData?.error||"AI chưa trả kết quả.");
+      const aiResult={suggested_score:aiData.suggested_score,needs_teacher_review:!!aiData.needs_teacher_review,review_reason:aiData.review_reason||"",criteria:aiData.criteria||[],strengths:aiData.strengths||[],improvements:aiData.improvements||[],teacher_feedback:aiData.teacher_feedback||""};
+      const {error:saveAiError}=await supabaseClient.from("submissions").update({ai_status:"completed",ai_suggested_score:aiData.suggested_score,ai_feedback:aiData.teacher_feedback||null,ai_result:aiResult,ai_graded_at:new Date().toISOString()}).eq("id",sub.id);
+      if(saveAiError)throw saveAiError;await loadSubmissions();
+    }catch(aiError){
+      await supabaseClient.from("submissions").update({ai_status:"failed"}).eq("id",sub.id);
+      aiState.textContent="AI chưa thể chấm: "+(aiError.message||"Có lỗi xảy ra. Cô vẫn có thể nhập điểm và nhận xét thủ công.");
+      aiButton.disabled=false;aiButton.textContent="Thử gợi ý chấm lại";
+    }
+  });
+  aiPanel.append(aiState,aiButton);
+}
 attemptDetails.appendChild(aiPanel);
 attemptDetails.append(scoreLabel,scoreInput,feedbackLabel,feedbackInput,saveButton,result);
 studentDetails.appendChild(attemptDetails);
