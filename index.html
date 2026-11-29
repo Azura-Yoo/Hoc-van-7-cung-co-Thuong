@@ -5008,23 +5008,7 @@ const students=sr.data||[];
 
 const assignmentMap=new Map(assignments.map(x=>[x.id,x]));
 const studentMap=new Map(students.map(x=>[x.id,x]));
-// Tự chấm tự động, lưu đề xuất riêng, không ghi đè điểm chính thức.
-for(const sub of submissions){
-  if(sub.ai_status==="completed"||sub.ai_status==="processing")continue;
-  await supabaseClient.from("submissions").update({ai_status:"processing"}).eq("id",sub.id);
-  try{
-    const {data:aiData,error:aiError}=await supabaseClient.functions.invoke("learning-api",{body:{action:"grade_submission",assignment_id:sub.assignment_id,submission_id:sub.id}});
-    if(aiError)throw aiError;
-    if(!aiData||!aiData.success)throw new Error(aiData?.error||"AI chưa trả kết quả.");
-    const aiResult={suggested_score:aiData.suggested_score,needs_teacher_review:!!aiData.needs_teacher_review,review_reason:aiData.review_reason||"",criteria:aiData.criteria||[],strengths:aiData.strengths||[],improvements:aiData.improvements||[],teacher_feedback:aiData.teacher_feedback||""};
-    const {error:saveAiError}=await supabaseClient.from("submissions").update({ai_status:"completed",ai_suggested_score:aiData.suggested_score,ai_feedback:aiData.teacher_feedback||null,ai_result:aiResult,ai_graded_at:new Date().toISOString()}).eq("id",sub.id);
-    if(saveAiError)throw saveAiError;
-    Object.assign(sub,{ai_status:"completed",ai_suggested_score:aiData.suggested_score,ai_feedback:aiData.teacher_feedback||null,ai_result:aiResult,ai_graded_at:new Date().toISOString()});
-  }catch(aiError){
-    await supabaseClient.from("submissions").update({ai_status:"failed"}).eq("id",sub.id);sub.ai_status="failed";console.warn("AI chấm tự động chưa thành công:",sub.id,aiError);
-  }
-}
-
+// Không tự gọi AI khi mở danh sách bài nộp. Việc tải bài nộp phải độc lập với dịch vụ chấm AI để giáo viên luôn xem được bài làm, kể cả khi AI hết hạn mức hoặc lỗi mạng.
 const keepStudent=filterStudent.value;
 const keepAssignment=filterAssignment.value;
 
