@@ -59,3 +59,13 @@ Project ref: `yxvnrekqmjvtghguowoe`
 - Không chuyển Auth users, lớp, bài tập, bài nộp, điểm, tệp Storage hoặc các quan hệ định danh bằng cách copy đơn giản.
 - Cần kiểm tra schema, foreign keys, RLS policies, Storage buckets, function code, secrets và luồng SSO trước khi thiết kế adapter mới.
 - Advisor performance/security không trả kết quả trong lần kiểm tra này do timeout; cần kiểm tra lại ở bước audit sâu.
+
+## Nền tảng mới đã khởi tạo
+
+- Nhánh phát triển: `vanhocso-v2-foundation`.
+- Thư mục ứng dụng: `vanhocso-v2/`.
+- Đã thêm khung React + TypeScript + Vite, điều hướng bốn khối lớp, giao diện trang chủ nâu kem, cấu hình Capacitor và biến môi trường mẫu.
+- Trang từng khối hiện hiển thị thông báo chuyển đổi, chưa chứa nội dung SGK/chuyên đề đã nhập.
+- Đã xác nhận tệp `index.html` ở nhánh `main` và nhánh phát triển có cùng blob SHA tại thời điểm kiểm tra. Không có thay đổi nào được ghi lên `main`.
+- Chưa chạy được `npm install`, typecheck hoặc production build trong môi trường này; do đó scaffold chưa được xác nhận build thành công và chưa có package lock.
+- Chưa kết nối hai dự án Supabase, chưa tạo/đổi schema, chưa triển khai Cloudflare Worker hay ứng dụng mobile.
