@@ -75,3 +75,21 @@ Project ref: `yxvnrekqmjvtghguowoe`
 - Đã xác nhận tệp `index.html` ở nhánh `main` và nhánh phát triển có cùng blob SHA tại thời điểm kiểm tra. Không có thay đổi nào được ghi lên `main`.
 - Chưa chạy được `npm install`, typecheck hoặc production build trong môi trường này; do đó scaffold chưa được xác nhận build thành công và chưa có package lock.
 - Chưa kết nối hai dự án Supabase, chưa tạo/đổi schema, chưa triển khai Cloudflare Worker hay ứng dụng mobile.
+
+
+## Kết quả audit dữ liệu và vận hành ngày 2026-11-30
+
+Đã đọc sâu schema, quan hệ, RLS, Storage, Edge Functions, migration history và logs. Chi tiết tại:
+- `docs/AUDIT-PERFORMANCE-AND-SECURITY.md`
+- `docs/DATA-PRESERVATION-PLAN.md`
+
+Tóm tắt:
+- Hai Supabase project đang ACTIVE_HEALTHY, lần lượt ở `eu-west-3` (dữ liệu học tập) và `eu-west-1` (xác thực/quản trị).
+- Dự án học tập có 82 profiles, 3 teacher_classes, 3 assignments, 58 submissions, 3 assignment_rubrics, 138 Storage objects và 5 bucket private.
+- Dự án trung tâm có 2 teacher_profiles, 2 teacher_spaces, 4 quyền khối, 4 quyền lớp, 1 trường và 1 yêu cầu phân quyền; bucket teacher-resources private, giới hạn 25 MiB.
+- Có 4 Edge Functions active ở dự án học tập và 5 ở dự án trung tâm. Luồng SSO có bước xác minh bearer token trong hàm.
+- Storage logs ghi nhận thời gian ký URL rất cao và nhiều lỗi 544/429. Worker Học Văn 7 cũ ký tuần tự từng tệp bài nộp; đây là ưu tiên tối ưu đầu tiên.
+- Health advisor ghi nhận lỗi 5xx gần thời điểm kiểm tra ở Auth và Storage. Auth logs cũng có request timeout; một phần mẫu referer là localhost nên không quy hết cho production.
+- Một số advisor bảo mật/performance có cảnh báo; không tự động xóa index hay sửa policy chỉ dựa trên lint.
+- Chưa có backup/snapshot và chưa restore-test. Kiểm kê không đồng nghĩa với sao lưu.
+- Không thay đổi production, Auth, Storage, schema, Edge Functions hay Worker.
