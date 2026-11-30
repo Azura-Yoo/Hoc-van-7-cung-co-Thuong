@@ -1,6 +1,6 @@
-# Văn học số 2.0
+# VĂN HỌC SỐ
 
-Ứng dụng học tập Ngữ văn đa thiết bị. Tên thương hiệu mẹ vẫn là **Văn học số**; tên hiển thị ứng dụng theo lựa chọn hiện tại là **Văn học số cùng cô Thương**.
+Ứng dụng học tập Ngữ văn đa thiết bị. Tên ứng dụng chính thức: **VĂN HỌC SỐ**.
 
 ## Trạng thái
 - Nền tảng React + TypeScript + Vite.
