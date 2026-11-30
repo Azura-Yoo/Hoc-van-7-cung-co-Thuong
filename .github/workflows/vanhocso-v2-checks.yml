@@ -1,0 +1,40 @@
+name: VĂN HỌC SỐ - kiểm tra bản phát triển
+
+on:
+  push:
+    branches:
+      - vanhocso-v2-foundation
+    paths:
+      - "vanhocso-v2/**"
+      - ".github/workflows/vanhocso-v2-checks.yml"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "vanhocso-v2/**"
+      - ".github/workflows/vanhocso-v2-checks.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: vanhocso-v2
+    steps:
+      - name: Lấy mã nguồn
+        uses: actions/checkout@v4
+      - name: Cài Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22.12.0"
+          cache: npm
+          cache-dependency-path: vanhocso-v2/package-lock.json
+      - name: Cài thư viện
+        run: npm install --no-audit --no-fund
+      - name: Kiểm tra TypeScript
+        run: npm run typecheck
+      - name: Build production (chỉ kiểm tra, không deploy)
+        run: npm run build
