@@ -1,6 +1,12 @@
-# Kiểm kê ban đầu Văn học số
+# Kiểm kê ban đầu VĂN HỌC SỐ
 
 Ngày kiểm kê: 2026-11-30. Phạm vi: đọc mã Worker, metadata GitHub và metadata Supabase. Không sửa mã production, không thay đổi schema/dữ liệu, không triển khai.
+
+## Quy ước tên chính thức
+
+- Tên thương hiệu, tên ứng dụng, tiêu đề app và tên hiển thị trên Android/iOS: **VĂN HỌC SỐ**.
+- Các phân hệ học tập: **Học Văn 6**, **Học Văn 7**, **Học Văn 8**, **Học Văn 9**.
+- Không thêm cụm "cùng cô Thương" vào tên ứng dụng.
 
 ## Cloudflare Workers
 
