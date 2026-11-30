@@ -52,3 +52,13 @@ Do đó N tệp có thể tạo thành N lượt chờ nối tiếp. Khi giáo v
 ## Giới hạn và an toàn
 
 Đây là tối ưu ở nhánh phát triển cho app mới, chưa phải bản vá cho Worker production. Không deploy, không sửa Supabase, không thay đổi dữ liệu người dùng. Cần có môi trường kiểm thử và xác nhận quyền trước khi nối vào giao diện hoặc chuyển lên production.
+
+
+## Cập nhật bước kiểm thử CI
+
+Đã thêm workflow `.github/workflows/vanhocso-v2-checks.yml` trên nhánh phát triển. Workflow cài Node.js 22.12.0, cài dependency, chạy `npm run typecheck` và `npm run build`. Workflow chỉ kiểm tra mã, không có bước deploy.
+
+Lưu ý:
+- Chưa có `package-lock.json`; workflow hiện dùng `npm install` để có thể chạy ở trạng thái hiện tại. Cần tạo và commit lockfile trước khi coi dependency là tái lập ổn định.
+- Công cụ GitHub hiện trả về chưa có workflow run được xác nhận cho commit gần nhất. Vì vậy không ghi nhận build/typecheck là đã đạt.
+- Không có PR được mở, không merge vào `main`, không deploy.
