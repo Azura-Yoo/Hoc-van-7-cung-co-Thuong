@@ -143,3 +143,22 @@ button, input { font: inherit; }
   .migration-notice { padding: 18px; gap: 12px; }
   .migration-notice h2 { font-size: 19px; }
 }
+
+
+.curriculum-section { margin: 36px 0 32px; }
+.curriculum-heading { margin-bottom: 20px; }
+.curriculum-heading h2 { margin: 9px 0 8px; color: var(--brown); font: 500 clamp(27px, 4vw, 36px) Georgia, serif; }
+.curriculum-heading p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.8; }
+.lesson-list { display: grid; gap: 12px; margin: 22px 0 30px; }
+.lesson-card { display: grid; grid-template-columns: 58px 1fr; gap: 18px; padding: 20px; background: var(--paper); border: 1px solid var(--line); border-radius: 15px; }
+.lesson-number { color: var(--cream-deep); font: 500 42px Georgia, serif; }
+.lesson-main h3 { margin: 6px 0; color: var(--brown); font: 500 22px Georgia, serif; }
+.lesson-main > p { margin: 0 0 13px; color: var(--muted); font-size: 12px; line-height: 1.7; }
+.lesson-areas { display: flex; flex-wrap: wrap; gap: 7px; }
+.lesson-area { padding: 6px 9px; border-radius: 999px; background: var(--cream); color: var(--brown); font-size: 10px; }
+.content-status { display: inline-block; margin-top: 13px; color: #8B6E4C; font-size: 10px; font-weight: 700; }
+@media (max-width: 640px) {
+  .lesson-card { grid-template-columns: 38px 1fr; gap: 12px; padding: 16px; }
+  .lesson-number { font-size: 32px; }
+  .lesson-main h3 { font-size: 19px; }
+}
