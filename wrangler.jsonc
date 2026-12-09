@@ -1,0 +1,13 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "hoc-van-7-cung-co-thuong",
+  "main": "worker-preview.js",
+  "compatibility_date": "2026-12-09",
+  "previews": {},
+  "rules": [
+    {
+      "type": "Text",
+      "globs": ["index.html", "stem-features.js"]
+    }
+  ]
+}

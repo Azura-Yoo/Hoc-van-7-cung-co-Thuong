@@ -5254,6 +5254,10 @@ if(!Number.isFinite(score)||score<0||score>10){
 result.textContent="Điểm phải nằm trong khoảng từ 0 đến 10.";
 return;
 }
+if(Math.abs(score*4-Math.round(score*4))>1e-8){
+result.textContent="Điểm phải theo bước 0,25 (ví dụ: 7; 7,25; 7,5; 7,75).";
+return;
+}
 }
 
 saveButton.disabled=true;
@@ -5268,9 +5272,10 @@ saveButton.textContent="Lưu điểm và nhận xét";
 return;
 }
 
-result.textContent="Đã lưu điểm và nhận xét. Học sinh sẽ nhận thông báo trong hòm thư khi điểm hoặc nhận xét được cập nhật.";
+result.textContent="Đã lưu điểm và nhận xét. Đang cập nhật bảng tiến độ...";
 saveButton.disabled=false;
 saveButton.textContent="Lưu điểm và nhận xét";
+await Promise.all([loadSubmissions(),loadProgressDashboard()]);
 });
 
 const aiPanel=document.createElement("div");
@@ -5285,24 +5290,13 @@ if(sub.ai_status==="completed"&&sub.ai_result){
   if(sub.score===null||sub.score===undefined){scoreInput.value=sub.ai_suggested_score??"";feedbackInput.value=sub.ai_feedback||"";}
 }else{
   const aiState=document.createElement("p");
-  aiState.textContent=sub.ai_status==="processing"?"Lượt chấm AI trước đó chưa hoàn tất. Cô có thể yêu cầu chấm lại.":sub.ai_status==="failed"?"AI chưa chấm được lượt nộp này. Cô có thể thử lại khi cần.":"Chưa có gợi ý chấm AI cho lượt nộp này.";
+  aiState.textContent="AI gợi ý chấm hiện đang tạm dừng để tránh phát sinh phí API. Cô vẫn có thể nhập điểm và nhận xét thủ công.";
   const aiButton=document.createElement("button");
-  aiButton.type="button";aiButton.textContent="Nhờ AI gợi ý chấm";aiButton.style.cssText="margin-top:8px;padding:8px 12px;font-size:13px;";
-  aiButton.addEventListener("click",async()=>{
-    aiButton.disabled=true;aiButton.textContent="AI đang phân tích...";aiState.textContent="Đang phân tích bài làm. Điểm chính thức vẫn do cô quyết định.";
-    try{
-      await supabaseClient.from("submissions").update({ai_status:"processing"}).eq("id",sub.id);
-      const {data:aiData,error:aiError}=await supabaseClient.functions.invoke("learning-api",{body:{action:"grade_submission",assignment_id:sub.assignment_id,submission_id:sub.id}});
-      if(aiError)throw aiError;if(!aiData||!aiData.success)throw new Error(aiData?.error||"AI chưa trả kết quả.");
-      const aiResult={suggested_score:aiData.suggested_score,needs_teacher_review:!!aiData.needs_teacher_review,review_reason:aiData.review_reason||"",criteria:aiData.criteria||[],strengths:aiData.strengths||[],improvements:aiData.improvements||[],teacher_feedback:aiData.teacher_feedback||""};
-      const {error:saveAiError}=await supabaseClient.from("submissions").update({ai_status:"completed",ai_suggested_score:aiData.suggested_score,ai_feedback:aiData.teacher_feedback||null,ai_result:aiResult,ai_graded_at:new Date().toISOString()}).eq("id",sub.id);
-      if(saveAiError)throw saveAiError;await loadSubmissions();
-    }catch(aiError){
-      await supabaseClient.from("submissions").update({ai_status:"failed"}).eq("id",sub.id);
-      aiState.textContent="AI chưa thể chấm: "+(aiError.message||"Có lỗi xảy ra. Cô vẫn có thể nhập điểm và nhận xét thủ công.");
-      aiButton.disabled=false;aiButton.textContent="Thử gợi ý chấm lại";
-    }
-  });
+  aiButton.type="button";
+  aiButton.textContent="AI tạm dừng";
+  aiButton.disabled=true;
+  aiButton.title="Chức năng sẽ được bật lại khi có mô hình không tính phí được xác nhận.";
+  aiButton.style.cssText="margin-top:8px;padding:8px 12px;font-size:13px;opacity:.65;cursor:not-allowed;";
   aiPanel.append(aiState,aiButton);
 }
 attemptDetails.appendChild(aiPanel);
