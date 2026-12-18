@@ -5273,28 +5273,46 @@ const notificationParts=[];
 if(score!==null)notificationParts.push("Điểm: "+score+"/10.");
 if(feedback)notificationParts.push("Nhận xét của cô: "+feedback);
 let notificationError=null;
+let notificationUpdated=false;
+const inbox=supabaseClient.from("student_inbox_messages");
+const notificationPayload={
+  teacher_id:user.id,
+  student_id:sub.student_id,
+  sender_id:user.id,
+  recipient_id:sub.student_id,
+  message_type:"grade_feedback",
+  subject:"Kết quả bài tập: "+((ag.assignment&&ag.assignment.title)||"Bài tập Ngữ văn"),
+  body:notificationParts.join("\n"),
+  assignment_id:sub.assignment_id,
+  submission_id:sub.id,
+  read_at:null
+};
 if(notificationParts.length){
-  const notification=await supabaseClient.from("student_inbox_messages").upsert({
-    teacher_id:user.id,
-    student_id:sub.student_id,
-    sender_id:user.id,
-    recipient_id:sub.student_id,
-    message_type:"grade_feedback",
-    subject:"Kết quả bài tập: "+((ag.assignment&&ag.assignment.title)||"Bài tập Ngữ văn"),
-    body:notificationParts.join("\n"),
-    assignment_id:sub.assignment_id,
-    submission_id:sub.id,
-    read_at:null
-  },{onConflict:"submission_id,message_type"});
+  const notification=await inbox.upsert(notificationPayload,{onConflict:"submission_id,message_type"});
   notificationError=notification.error;
+  notificationUpdated=!notification.error;
+}else{
+  // Nếu cô xóa điểm và nhận xét, không để lại kết quả cũ trong hòm thư học sinh.
+  const existingNotification=await inbox.select("id")
+    .eq("submission_id",sub.id).eq("message_type","grade_feedback").maybeSingle();
+  if(existingNotification.error){
+    notificationError=existingNotification.error;
+  }else if(existingNotification.data){
+    notificationPayload.body="Cô đã cập nhật kết quả. Hiện bài làm chưa có điểm hoặc nhận xét mới.";
+    const notification=await inbox.upsert(notificationPayload,{onConflict:"submission_id,message_type"});
+    notificationError=notification.error;
+    notificationUpdated=!notification.error;
+  }
 }
 
 if(notificationError){
-result.textContent="Đã lưu điểm và nhận xét, nhưng chưa gửi được thông báo vào hòm thư: "+notificationError.message+". Cô có thể thử lưu lại để gửi thông báo.";
+result.textContent="Đã lưu điểm và nhận xét, nhưng chưa cập nhật được thông báo trong hòm thư: "+notificationError.message+".";
 }else if(notificationParts.length){
-result.textContent="Đã lưu điểm và nhận xét, đồng thời gửi thông báo vào hòm thư học sinh.";
+result.textContent="Đã lưu điểm và nhận xét, đồng thời cập nhật thông báo trong hòm thư học sinh.";
+}else if(notificationUpdated){
+result.textContent="Đã xóa điểm/nhận xét và cập nhật thông báo cũ trong hòm thư học sinh.";
 }else{
-result.textContent="Đã lưu thay đổi. Chưa gửi thông báo vì cô chưa nhập điểm hoặc nhận xét.";
+result.textContent="Đã lưu thay đổi. Không có thông báo cũ cần cập nhật.";
 }
 saveButton.disabled=false;
 saveButton.textContent="Lưu điểm và nhận xét";
