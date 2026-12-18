@@ -5241,6 +5241,7 @@ feedbackLabel.textContent="Nhận xét của cô";
 
 const feedbackInput=document.createElement("textarea");
 feedbackInput.rows=3;
+feedbackInput.maxLength=11900;
 feedbackInput.value=sub.feedback||"";
 
 const saveButton=document.createElement("button");
