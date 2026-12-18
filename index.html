@@ -5268,7 +5268,33 @@ saveButton.textContent="Lưu điểm và nhận xét";
 return;
 }
 
-result.textContent="Đã lưu điểm và nhận xét. Học sinh sẽ nhận thông báo trong hòm thư khi điểm hoặc nhận xét được cập nhật.";
+// Gửi thông báo vào hòm thư học sinh sau khi điểm/nhận xét đã được lưu.
+const notificationParts=[];
+if(score!==null)notificationParts.push("Điểm: "+score+"/10.");
+if(feedback)notificationParts.push("Nhận xét của cô: "+feedback);
+let notificationError=null;
+if(notificationParts.length){
+  const notification=await supabaseClient.from("student_inbox_messages").insert({
+    teacher_id:currentTeacherId,
+    student_id:sub.student_id,
+    sender_id:currentTeacherId,
+    recipient_id:sub.student_id,
+    message_type:"grade_feedback",
+    subject:"Kết quả bài tập: "+(sub.assignment_title||"Bài tập Ngữ văn"),
+    body:notificationParts.join("\n"),
+    assignment_id:sub.assignment_id,
+    submission_id:sub.id
+  });
+  notificationError=notification.error;
+}
+
+if(notificationError){
+result.textContent="Đã lưu điểm và nhận xét, nhưng chưa gửi được thông báo vào hòm thư: "+notificationError.message+". Cô có thể thử lưu lại để gửi thông báo.";
+}else if(notificationParts.length){
+result.textContent="Đã lưu điểm và nhận xét, đồng thời gửi thông báo vào hòm thư học sinh.";
+}else{
+result.textContent="Đã lưu thay đổi. Chưa gửi thông báo vì cô chưa nhập điểm hoặc nhận xét.";
+}
 saveButton.disabled=false;
 saveButton.textContent="Lưu điểm và nhận xét";
 });
