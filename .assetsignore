@@ -1,0 +1,14 @@
+# Only publish the app shell and its browser-side feature bundle.
+*
+!index.html
+!stem-features.js
+
+# Never publish database migrations, setup notes, or repository metadata.
+supabase/
+README.md
+STEM_SETUP.md
+wrangler.jsonc
+preview-worker.js
+.assetsignore
+.git/
+.gitignore
