@@ -1,6 +1,6 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "hoc-van-7-cung-co-thuong-preview",
+  "name": "hoc-van-7-cung-co-thuong",
   "main": "preview-worker.js",
   "compatibility_date": "2026-11-27",
   "workers_dev": true,
