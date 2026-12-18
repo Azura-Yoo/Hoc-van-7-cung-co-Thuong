@@ -3728,6 +3728,10 @@ async function loadStudentInbox(studentId,teacherId){
     messages.forEach(m=>renderInboxMessage(list,m,studentId));
   };
   document.getElementById("refreshStudentInbox").onclick=load;
+  if(studentInboxRefreshTimer)clearInterval(studentInboxRefreshTimer);
+  studentInboxRefreshTimer=setInterval(()=>{
+    if(!document.getElementById("studentPanel")?.classList.contains("hidden"))load();
+  },30000);
   form.onsubmit=async ev=>{
     ev.preventDefault();const input=document.getElementById("studentInboxText"),button=form.querySelector("button[type=submit]");
     button.disabled=true;
@@ -3757,7 +3761,7 @@ document.getElementById("chatHubAi")?.addEventListener("click",()=>{
 document.getElementById("messengerClose")?.addEventListener("click",()=>{messengerWindow.classList.remove("open");stopMessengerPolling();});
 
 
-let studentDeadlineRefreshTimer=null,teacherSubmissionRefreshTimer=null;
+let studentDeadlineRefreshTimer=null,teacherSubmissionRefreshTimer=null,studentInboxRefreshTimer=null;
 async function showUser(user){
 if(!supabaseClient||!user)return;
 
@@ -3809,6 +3813,7 @@ teacherPanel.classList.toggle("hidden",data.role!=="teacher");
 studentPanel.classList.toggle("hidden",data.role!=="student");
 
 if(data.role==="teacher"){
+if(studentInboxRefreshTimer){clearInterval(studentInboxRefreshTimer);studentInboxRefreshTimer=null;}
 if(teacherSubmissionRefreshTimer)clearInterval(teacherSubmissionRefreshTimer);
 currentTeacherId=user.id;currentInboxStudentId=null;currentInboxTeacherId=user.id;
 document.getElementById("adminClassManager").classList.toggle("hidden",data.is_platform_admin!==true);
@@ -3830,6 +3835,7 @@ await loadTeacherInbox();
 if(data.role==="student"){
 currentTeacherId=null;currentInboxStudentId=user.id;currentInboxTeacherId=data.teacher_id||null;
 if(studentDeadlineRefreshTimer)clearInterval(studentDeadlineRefreshTimer);
+if(studentInboxRefreshTimer)clearInterval(studentInboxRefreshTimer);
 await loadAssignments(data.class_name);
 studentDeadlineRefreshTimer=setInterval(()=>{if(!document.getElementById("studentPanel")?.classList.contains("hidden"))loadAssignments(data.class_name);},60000);
 await loadStudentInbox(user.id,data.teacher_id);
@@ -3868,6 +3874,7 @@ await showUser(data.user);
 
 document.getElementById("logoutButton").addEventListener("click",async()=>{
 if(studentDeadlineRefreshTimer){clearInterval(studentDeadlineRefreshTimer);studentDeadlineRefreshTimer=null;}
+if(studentInboxRefreshTimer){clearInterval(studentInboxRefreshTimer);studentInboxRefreshTimer=null;}
 if(teacherSubmissionRefreshTimer){clearInterval(teacherSubmissionRefreshTimer);teacherSubmissionRefreshTimer=null;}
 document.getElementById("studentDeadlineBell")?.remove();
 if(supabaseClient)await supabaseClient.auth.signOut();
@@ -5234,6 +5241,7 @@ feedbackLabel.textContent="Nhận xét của cô";
 
 const feedbackInput=document.createElement("textarea");
 feedbackInput.rows=3;
+feedbackInput.maxLength=11900;
 feedbackInput.value=sub.feedback||"";
 
 const saveButton=document.createElement("button");
@@ -5254,6 +5262,10 @@ if(!Number.isFinite(score)||score<0||score>10){
 result.textContent="Điểm phải nằm trong khoảng từ 0 đến 10.";
 return;
 }
+if(Math.abs(score*4-Math.round(score*4))>1e-9){
+result.textContent="Điểm chỉ được nhập theo bước 0,25 (ví dụ: 7; 7,25; 7,5; 7,75).";
+return;
+}
 }
 
 saveButton.disabled=true;
@@ -5268,7 +5280,52 @@ saveButton.textContent="Lưu điểm và nhận xét";
 return;
 }
 
-result.textContent="Đã lưu điểm và nhận xét. Học sinh sẽ nhận thông báo trong hòm thư khi điểm hoặc nhận xét được cập nhật.";
+// Gửi thông báo vào hòm thư học sinh sau khi điểm/nhận xét đã được lưu.
+const notificationParts=[];
+if(score!==null)notificationParts.push("Điểm: "+score+"/10.");
+if(feedback)notificationParts.push("Nhận xét của cô: "+feedback);
+let notificationError=null;
+let notificationUpdated=false;
+const inbox=supabaseClient.from("student_inbox_messages");
+const notificationPayload={
+  teacher_id:user.id,
+  student_id:sub.student_id,
+  sender_id:user.id,
+  recipient_id:sub.student_id,
+  message_type:"grade_feedback",
+  subject:"Kết quả bài tập: "+((ag.assignment&&ag.assignment.title)||"Bài tập Ngữ văn"),
+  body:notificationParts.join("\n"),
+  assignment_id:sub.assignment_id,
+  submission_id:sub.id,
+  read_at:null
+};
+if(notificationParts.length){
+  const notification=await inbox.upsert(notificationPayload,{onConflict:"submission_id,message_type"});
+  notificationError=notification.error;
+  notificationUpdated=!notification.error;
+}else{
+  // Nếu cô xóa điểm và nhận xét, không để lại kết quả cũ trong hòm thư học sinh.
+  const existingNotification=await inbox.select("id")
+    .eq("submission_id",sub.id).eq("message_type","grade_feedback").maybeSingle();
+  if(existingNotification.error){
+    notificationError=existingNotification.error;
+  }else if(existingNotification.data){
+    notificationPayload.body="Cô đã cập nhật kết quả. Hiện bài làm chưa có điểm hoặc nhận xét mới.";
+    const notification=await inbox.upsert(notificationPayload,{onConflict:"submission_id,message_type"});
+    notificationError=notification.error;
+    notificationUpdated=!notification.error;
+  }
+}
+
+if(notificationError){
+result.textContent="Đã lưu điểm và nhận xét, nhưng chưa cập nhật được thông báo trong hòm thư: "+notificationError.message+".";
+}else if(notificationParts.length){
+result.textContent="Đã lưu điểm và nhận xét, đồng thời cập nhật thông báo trong hòm thư học sinh.";
+}else if(notificationUpdated){
+result.textContent="Đã xóa điểm/nhận xét và cập nhật thông báo cũ trong hòm thư học sinh.";
+}else{
+result.textContent="Đã lưu thay đổi. Không có thông báo cũ cần cập nhật.";
+}
 saveButton.disabled=false;
 saveButton.textContent="Lưu điểm và nhận xét";
 });
