@@ -3813,6 +3813,7 @@ teacherPanel.classList.toggle("hidden",data.role!=="teacher");
 studentPanel.classList.toggle("hidden",data.role!=="student");
 
 if(data.role==="teacher"){
+if(studentInboxRefreshTimer){clearInterval(studentInboxRefreshTimer);studentInboxRefreshTimer=null;}
 if(teacherSubmissionRefreshTimer)clearInterval(teacherSubmissionRefreshTimer);
 currentTeacherId=user.id;currentInboxStudentId=null;currentInboxTeacherId=user.id;
 document.getElementById("adminClassManager").classList.toggle("hidden",data.is_platform_admin!==true);
