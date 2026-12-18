@@ -5254,6 +5254,10 @@ if(!Number.isFinite(score)||score<0||score>10){
 result.textContent="Điểm phải nằm trong khoảng từ 0 đến 10.";
 return;
 }
+if(Math.abs(score*4-Math.round(score*4))>1e-9){
+result.textContent="Điểm chỉ được nhập theo bước 0,25 (ví dụ: 7; 7,25; 7,5; 7,75).";
+return;
+}
 }
 
 saveButton.disabled=true;
