@@ -5274,7 +5274,7 @@ if(score!==null)notificationParts.push("Điểm: "+score+"/10.");
 if(feedback)notificationParts.push("Nhận xét của cô: "+feedback);
 let notificationError=null;
 if(notificationParts.length){
-  const notification=await supabaseClient.from("student_inbox_messages").insert({
+  const notification=await supabaseClient.from("student_inbox_messages").upsert({
     teacher_id:user.id,
     student_id:sub.student_id,
     sender_id:user.id,
@@ -5283,8 +5283,9 @@ if(notificationParts.length){
     subject:"Kết quả bài tập: "+((ag.assignment&&ag.assignment.title)||"Bài tập Ngữ văn"),
     body:notificationParts.join("\n"),
     assignment_id:sub.assignment_id,
-    submission_id:sub.id
-  });
+    submission_id:sub.id,
+    read_at:null
+  },{onConflict:"submission_id,message_type"});
   notificationError=notification.error;
 }
 
