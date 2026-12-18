@@ -23,3 +23,23 @@ with check (
   and message_type = 'grade_feedback'
   and recipient_id = student_id
 );
+
+-- Enforce the two-attempt limit at the database layer as well as in the UI.
+-- Preflight against current production data found no attempt values outside 1-2
+-- and no duplicate (assignment, student, attempt) groups.
+create unique index if not exists submissions_assignment_student_attempt_uidx
+  on public.submissions (assignment_id, student_id, attempt);
+
+do $$
+begin
+  if not exists (
+    select 1
+    from pg_constraint
+    where conname = 'submissions_attempt_range_check'
+      and conrelid = 'public.submissions'::regclass
+  ) then
+    alter table public.submissions
+      add constraint submissions_attempt_range_check check (attempt between 1 and 2);
+  end if;
+end
+$$;
